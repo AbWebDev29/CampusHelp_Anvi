@@ -3,365 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Node.js Website</title>
-
-  <style>
-    :root {
-      --bg-primary: #030712;
-      --bg-secondary: rgba(15, 23, 42, 0.95);
-      --bg-tertiary: #020617;
-
-      --text-primary: #e5e7eb;
-      --text-secondary: #9ca3af;
-      --text-tertiary: #6b7280;
-
-      --neural-cyan: #22d3ee;
-      --neural-purple: #7c3aed;
-      --neural-pink: #ec4899;
-
-      --border-color: rgba(148, 163, 184, 0.45);
-      --transition-speed: 0.35s;
-    }
-
-    @keyframes bgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      height: 100%;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      background:
-        radial-gradient(circle at 0% 0%, #1d4ed8 0, transparent 55%),
-        radial-gradient(circle at 100% 100%, #7c3aed 0, transparent 55%),
-        linear-gradient(135deg, #020617 0%, #0b1120 50%, #020617 100%);
-      background-size: 200% 200%;
-      animation: bgShift 18s ease-in-out infinite;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Grid overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: url('data:image/svg+xml,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
-      opacity: 0.5;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Corner triangles background */
-    .background-container {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .triangle-group-1,
-    .triangle-group-2 {
-      position: absolute;
-      width: 460px;
-      height: 460px;
-      transform-origin: center center;
-      will-change: transform;
-      opacity: 0.95;
-    }
-
-    /* bottom-left red/yellow */
-    .triangle-group-1 {
-      bottom: 0;
-      left: 0;
-      transform: translate(-40%, 40%) rotate(325.932deg);
-    }
-
-    /* top-right red/purple/blue */
-    .triangle-group-2 {
-      top: 0;
-      right: 0;
-      transform: translate(40%, -40%) rotate(251.777deg);
-    }
-
-    .shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 900px;
-      border-radius: 20px;
-      padding: 2.3rem 2.1rem 2.5rem;
-      background: linear-gradient(
-        145deg,
-        rgba(15, 23, 42, 0.96),
-        rgba(15, 23, 42, 0.85)
-      );
-      border: 1px solid var(--border-color);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow:
-        0 22px 70px rgba(15, 23, 42, 0.98),
-        0 0 40px rgba(15, 23, 42, 0.9);
-      overflow: hidden;
-      transition: transform var(--transition-speed) ease,
-                  box-shadow var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease;
-    }
-
-    .shell::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(circle at top left,
-        rgba(34,211,238,0.18),
-        transparent 55%);
-      opacity: 0.85;
-      pointer-events: none;
-    }
-
-    .shell > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .shell:hover {
-      transform: translateY(-6px);
-      border-color: rgba(148, 163, 184, 0.85);
-      box-shadow:
-        0 26px 80px rgba(15, 23, 42, 1),
-        0 0 60px rgba(56, 189, 248, 0.35);
-    }
-
-    header h1 {
-      font-size: 2.1rem;
-      margin-bottom: 0.7rem;
-      font-weight: 700;
-      background: linear-gradient(135deg,
-        var(--neural-cyan),
-        #3b82f6,
-        var(--neural-purple),
-        var(--neural-pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    header p {
-      color: var(--text-secondary);
-      font-size: 0.98rem;
-    }
-
-    main {
-      margin-top: 1.7rem;
-    }
-
-    main h2 {
-      font-size: 1.4rem;
-      margin-bottom: 0.6rem;
-      color: var(--text-primary);
-    }
-
-    main p {
-      color: var(--text-secondary);
-      line-height: 1.7;
-      font-size: 1rem;
-    }
-
-    footer {
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.4);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      color: var(--text-tertiary);
-      font-size: 0.9rem;
-    }
-
-    .footer-link {
-      color: var(--neural-cyan);
-      text-decoration: none;
-      font-weight: 500;
-      position: relative;
-      font-size: 0.9rem;
-    }
-
-    .footer-link::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--neural-cyan), var(--neural-purple));
-      transition: width var(--transition-speed) ease;
-    }
-
-    .footer-link:hover::after {
-      width: 100%;
-    }
-
-    @media (max-width: 640px) {
-      body {
-        padding: 1rem;
-      }
-      .shell {
-        padding: 1.9rem 1.5rem 2.1rem;
-      }
-      header h1 {
-        font-size: 1.8rem;
-      }
-      footer {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-  </style>
+  <title>CampusHelp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/campushelp.css">
 </head>
 <body>
-  <!-- Corner background triangles -->
-  <div class="background-container">
-    <div class="triangle-group-1" id="triangle1">
-      <svg width="100%" height="100%" viewBox="0 0 388 387" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g>
-          <path
-            d="M116.13 125.931C113.934 106.917 133.046 92.5888 150.681 100.028L291.135 159.272C308.916 166.772 311.855 190.733 296.416 202.309L173.456 294.495C158.016 306.071 135.839 296.532 133.624 277.362L116.13 125.931Z"
-            fill="url(#gradient1)"/>
-          <path
-            d="M141.702 155.147C139.265 135.955 158.615 121.386 176.385 129.033L248.166 159.923C265.797 167.51 268.655 191.313 253.321 202.859L191.385 249.492C176.051 261.037 153.965 251.711 151.547 232.669L141.702 155.147Z"
-            fill="black"/>
-        </g>
-        <defs>
-          <linearGradient id="gradient1" x1="304.91" y1="110.015" x2="82.4806" y2="276.775" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FF0D0D"/>
-            <stop offset="1" stop-color="#E7D000"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-
-    <div class="triangle-group-2" id="triangle2">
-      <svg width="100%" height="100%" viewBox="0 0 388 387" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g>
-          <path
-            d="M116.13 125.931C113.934 106.917 133.046 92.5888 150.681 100.028L291.135 159.272C308.916 166.772 311.855 190.733 296.416 202.309L173.456 294.495C158.016 306.071 135.839 296.532 133.624 277.362L116.13 125.931Z"
-            fill="url(#gradient2)"/>
-          <path
-            d="M141.702 155.147C139.265 135.955 158.615 121.386 176.385 129.033L248.166 159.923C265.797 167.51 268.655 191.313 253.321 202.859L191.385 249.492C176.051 261.037 153.965 251.711 151.547 232.669L141.702 155.147Z"
-            fill="black"/>
-        </g>
-        <defs>
-          <linearGradient id="gradient2" x1="304.91" y1="110.015" x2="82.4806" y2="276.775" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FF0D0D"/>
-            <stop offset="0.576923" stop-color="#2915A5"/>
-            <stop offset="1" stop-color="#000DC8"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
+<div class="page">
+  <header class="top dark">
+    <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
+    <nav aria-label="Pages">
+      <a href="/login">Welcome</a>
+      <a href="/signup">Create account</a>
+      <a href="/data#login">Student profile</a>
+      <a href="/extension#login">Workspace</a>
+      <a href="/compare-colleges#login">Compare colleges</a>
+    </nav>
+  </header>
+  <main>
+<div class="hero">
+  <div class="art">
+   <img class="base" src="/img/reader.webp" alt="Linocut of a reader resting her chin on her hand between stacks of books">
+   <img class="sun" src="/img/sun.webp" alt="">
+   <a class="book b1" href="/signup"><img src="/img/b1.webp" alt=""><b>Create account</b></a>
+   <a class="book b2" href="/data#login"><img src="/img/b2.webp" alt=""><b>Student profile</b></a>
+   <a class="book b3" href="/extension#login"><img src="/img/b3.webp" alt=""><b>Workspace</b></a>
+   <a class="book b4" href="/extension#admissions"><img src="/img/b4.webp" alt=""><b>Admissions guide</b></a>
+   <a class="book b5" href="/compare-colleges#login"><img src="/img/b5.webp" alt=""><b>Compare colleges</b></a>
   </div>
-
-  <div class="shell">
-    <header>
-      <h1>Welcome to the Node.js Website</h1>
-      <p>A full‑stack experience powered by Node.js, Express, MongoDB, and a neural UI.</p>
-    </header>
-
-    <main>
-      <section>
-        <h2>About</h2>
-        <p>
-          This is a simple website built with Node.js, HTML, CSS, and MongoDB. It includes authentication,
-          data entry, and a custom landing page designed with an AI‑inspired neural theme and smooth,
-          animated visuals.
-        </p>
-      </section>
-    </main>
-
-    <footer>
-      <p>&copy; 2025 Node.js Website</p>
-      <a href="/extension" class="footer-link">Go to main experience →</a>
-    </footer>
+  <div class="say">
+   <h1>Welcome to CampusHelp</h1>
+   <p>Sign up, save your student profile once, copy its details into application forms, and compare engineering colleges side by side.</p>
+   <div class="row"><a class="btn" href="/signup">Create account</a><a class="btn alt" href="/extension#login">Go to workspace</a></div>
   </div>
-
-  <script>
-    // scroll‑driven triangle motion
-    const triangle1 = document.getElementById('triangle1');
-    const triangle2 = document.getElementById('triangle2');
-
-    const initialRotation1 = 325.932;
-    const initialRotation2 = 251.777;
-
-    let ticking = false;
-
-    function updateTriangles() {
-      const scrollY = window.scrollY || window.pageYOffset;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const maxScroll = documentHeight - windowHeight || 1;
-
-      const scrollPercent = Math.min(1, Math.max(0, scrollY / maxScroll));
-
-      const rotate1 = initialRotation1 + scrollPercent * 180;
-      const translateX1 = scrollPercent * 60;
-      const translateY1 = Math.sin(scrollPercent * Math.PI * 2) * 30;
-      const scale1 = 1 + Math.sin(scrollPercent * Math.PI * 2) * 0.06;
-
-      const rotate2 = initialRotation2 - scrollPercent * 180;
-      const translateX2 = -scrollPercent * 60;
-      const translateY2 = Math.cos(scrollPercent * Math.PI * 2) * 30;
-      const scale2 = 1 + Math.cos(scrollPercent * Math.PI * 2) * 0.06;
-
-      triangle1.style.transform = `
-        translate(-40%, 40%)
-        translate(${translateX1}px, ${translateY1}px)
-        rotate(${rotate1}deg)
-        scale(${scale1})
-      `;
-
-      triangle2.style.transform = `
-        translate(40%, -40%)
-        translate(${translateX2}px, ${translateY2}px)
-        rotate(${rotate2}deg)
-        scale(${scale2})
-      `;
-
-      ticking = false;
-    }
-
-    function requestTick() {
-      if (!ticking) {
-        window.requestAnimationFrame(updateTriangles);
-        ticking = true;
-      }
-    }
-
-    window.addEventListener('scroll', requestTick);
-    window.addEventListener('resize', updateTriangles);
-    updateTriangles();
-  </script>
-
-  <script src="/public/js/main.js"></script>
+ </div>
+  </main>
+  <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
+</div>
+<script src="/js/main.js"></script>
 </body>
 </html>

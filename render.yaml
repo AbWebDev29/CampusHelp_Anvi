@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: campushelp
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: nodejs-website
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MONGODB_URI # set in the Render dashboard, never here
+        sync: false

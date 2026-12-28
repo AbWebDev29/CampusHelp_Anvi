@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const path = require('path');
 const session = require('express-session');
 const routes = require('./routes');
@@ -11,17 +12,21 @@ console.log('App started!');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render terminates HTTPS in front of the app
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Session configuration
+// Sessions live in memory, so a per-start secret loses nothing. Set SECRET_KEY if you add a persistent store or run several instances.
 app.use(session({
-  secret: 'your-secret-key',
+  secret: process.env.SECRET_KEY || crypto.randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 3600000 } // 1 hour
+  cookie: { maxAge: 3600000, sameSite: 'lax', secure: 'auto' } // 1 hour; secure over HTTPS
 }));
 
 // View engine setup

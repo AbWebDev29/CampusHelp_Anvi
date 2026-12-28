@@ -5,7 +5,6 @@ const bcrypt = require('bcrypt');
 
 // SIGNUP FUNCTION
 async function signup(req, res) {
-  console.log(req.body); // <--- Add this
   const { name, email, password } = req.body;
   try {
     let user = await User.findOne({ email: email.trim() });
@@ -14,7 +13,6 @@ async function signup(req, res) {
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     user = await User.create({ name, email: email.trim(), password: hashedPassword });
-    console.log('User created:', user); // <--- Add this
     req.session.user = { id: user._id, email: user.email, name: user.name };
     return res.redirect('/data');
   } catch (err) {

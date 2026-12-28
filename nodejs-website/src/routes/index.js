@@ -115,7 +115,3 @@ router.get('/compare-colleges', isAuthenticated, (req, res) => {
 });
 
 module.exports = router;
-router.get('/debug-users', async (req, res) => {
-  const users = await require('../models/user').find({});
-  res.json(users);
-});

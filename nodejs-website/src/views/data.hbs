@@ -3,516 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Data Entry</title>
-  <style>
-    :root {
-      --bg-primary: #030712;
-      --bg-secondary: rgba(15, 23, 42, 0.95);
-      --bg-tertiary: #020617;
-
-      --text-primary: #e5e7eb;
-      --text-secondary: #9ca3af;
-      --text-tertiary: #6b7280;
-
-      --neural-cyan: #22d3ee;
-      --neural-purple: #7c3aed;
-      --neural-pink: #ec4899;
-
-      --border-color: rgba(148, 163, 184, 0.45);
-      --transition-speed: 0.35s;
-    }
-
-    @keyframes bgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      height: 100%;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
-
-    body {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 1.5rem;
-      background:
-        radial-gradient(circle at 0% 0%, #1d4ed8 0, transparent 55%),
-        radial-gradient(circle at 100% 100%, #7c3aed 0, transparent 55%),
-        linear-gradient(135deg, #020617 0%, #0b1120 50%, #020617 100%);
-      background-size: 200% 200%;
-      animation: bgShift 18s ease-in-out infinite;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Grid overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: url('data:image/svg+xml,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
-      opacity: 0.5;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Corner triangles background */
-    .background-container {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .triangle-group-1,
-    .triangle-group-2 {
-      position: absolute;
-      width: 460px;
-      height: 460px;
-      transform-origin: center center;
-      will-change: transform;
-      opacity: 0.95;
-    }
-
-    /* bottom-left red/yellow */
-    .triangle-group-1 {
-      bottom: 0;
-      left: 0;
-      transform: translate(-40%, 40%) rotate(325.932deg);
-    }
-
-    /* top-right red/purple/blue */
-    .triangle-group-2 {
-      top: 0;
-      right: 0;
-      transform: translate(40%, -40%) rotate(251.777deg);
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 960px;
-    }
-
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 1.4rem;
-      margin-bottom: 1.5rem;
-      border-radius: 16px;
-      background: linear-gradient(
-        145deg,
-        rgba(15, 23, 42, 0.96),
-        rgba(15, 23, 42, 0.85)
-      );
-      border: 1px solid var(--border-color);
-      box-shadow:
-        0 12px 40px rgba(15, 23, 42, 0.95),
-        0 0 30px rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .navbar h1 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      background: linear-gradient(135deg,
-        var(--neural-cyan),
-        #3b82f6,
-        var(--neural-purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-size: 0.9rem;
-    }
-
-    .btn,
-    .logout-btn {
-      display: inline-block;
-      padding: 0.55rem 1.1rem;
-      border-radius: 9999px;
-      border: none;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.3s, box-shadow 0.3s, color 0.3s, transform 0.2s;
-    }
-
-    .btn {
-      background: linear-gradient(135deg,
-        var(--neural-cyan),
-        #3b82f6,
-        var(--neural-purple));
-      color: #fff;
-      box-shadow:
-        0 10px 30px rgba(59,130,246,0.45),
-        0 0 25px rgba(59,130,246,0.6);
-      border: none;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg,
-        transparent,
-        rgba(255,255,255,0.32),
-        transparent);
-      transform: translateX(-100%);
-      transition: transform var(--transition-speed) ease;
-    }
-
-    .btn:hover {
-      transform: translateY(-3px);
-      box-shadow:
-        0 18px 40px rgba(59,130,246,0.6),
-        0 0 35px rgba(236,72,153,0.7);
-    }
-
-    .btn:hover::before {
-      transform: translateX(100%);
-    }
-
-    .logout-btn {
-      background: rgba(127, 29, 29, 0.8);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.8);
-      box-shadow: 0 2px 10px rgba(248, 113, 113, 0.5);
-    }
-
-    .logout-btn:hover {
-      background: rgba(220, 38, 38, 0.95);
-      box-shadow: 0 4px 16px rgba(248, 113, 113, 0.7);
-      transform: translateY(-1px);
-    }
-
-    .card {
-      background: linear-gradient(
-        145deg,
-        rgba(15, 23, 42, 0.96),
-        rgba(15, 23, 42, 0.85)
-      );
-      box-shadow:
-        0 18px 60px rgba(15, 23, 42, 0.95),
-        0 0 40px rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 18px;
-      border: 1px solid var(--border-color);
-      padding: 2rem 1.8rem 2.4rem;
-      transition: transform var(--transition-speed) ease,
-                  box-shadow var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease;
-    }
-
-    .card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(148, 163, 184, 0.85);
-      box-shadow:
-        0 24px 80px rgba(15, 23, 42, 1),
-        0 0 60px rgba(56, 189, 248, 0.35);
-    }
-
-    .card h2 {
-      font-size: 1.6rem;
-      margin-bottom: 1.1rem;
-      font-weight: 700;
-      background: linear-gradient(135deg,
-        var(--neural-cyan),
-        #3b82f6,
-        var(--neural-purple),
-        var(--neural-pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: 0.5px;
-    }
-
-    .alert {
-      margin-bottom: 1rem;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      color: #fecaca;
-      font-size: 0.95rem;
-      box-shadow: 0 0 18px rgba(248, 113, 113, 0.25);
-    }
-
-    form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 0.9rem 1rem;
-      margin-top: 0.5rem;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="number"] {
-      width: 100%;
-      padding: 0.7rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.6);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text-primary);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border 0.3s, box-shadow 0.3s, transform 0.2s, background 0.3s;
-      font-family: inherit;
-    }
-
-    input::placeholder {
-      color: var(--text-tertiary);
-    }
-
-    input:focus {
-      border-color: var(--neural-cyan);
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.55);
-      transform: translateY(-1px);
-      background: rgba(15, 23, 42, 0.98);
-    }
-
-    .form-actions {
-      grid-column: 1 / -1;
-      margin-top: 0.6rem;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    @media (max-width: 768px) {
-      body {
-        padding: 1rem;
-      }
-      .navbar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.4rem;
-      }
-      .form-actions {
-        justify-content: center;
-      }
-    }
-
-    /* CampusHelp shared journey frame: additive styles, keeping each page's original content intact. */
-    .campus-frame-header { position: sticky; top: 10px; z-index: 5; width: min(1180px, calc(100% - 40px)); min-height: 68px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid rgba(255,255,255,.18); border-radius: 0 0 18px 18px; background: rgba(9, 17, 35, .82); color: #f8fafc; box-shadow: 0 12px 32px rgba(2,6,23,.15); backdrop-filter: blur(14px); }
-    .campus-wordmark { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 750; letter-spacing: .01em; white-space: nowrap; }
-    .campus-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(145deg,#73d6c5,#9c8df2); color: #101a35; font-weight: 850; }
-    .campus-frame-header nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 20px; }
-    .campus-frame-header nav a { color: #e0e7ff; text-decoration: none; font-size: .88rem; font-weight: 600; }
-    .campus-frame-header nav a:hover { color: #83e0d1; }
-    .campus-frame-header nav .campus-next { padding: 9px 14px; border-radius: 999px; background: #a7f0df; color: #10243a; }
-    .campus-flow-label { color: #bdc9df; font-size: .78rem; letter-spacing: .03em; }
-    .campus-frame-footer { position: relative; z-index: 2; width: min(1180px, calc(100% - 40px)); margin: 28px auto 14px; padding: 12px 18px; display: flex; justify-content: space-between; gap: 12px; color: #cbd5e1; font-size: .76rem; letter-spacing: .07em; text-transform: uppercase; }
-    @media (max-width: 620px) { .campus-frame-header { width: calc(100% - 20px); padding: 11px 13px; align-items: flex-start; } .campus-frame-header nav { gap: 8px 12px; } .campus-frame-header nav a { font-size: .78rem; } .campus-flow-label { width: 100%; text-align: right; } .campus-frame-footer { width: calc(100% - 28px); flex-wrap: wrap; } }
-    .campus-frame-header + .background-container { z-index: 0; }
-    body { display: block; min-height: 100vh; height: auto; padding: 0 24px 24px; overflow-x: hidden; background: radial-gradient(ellipse at 12% 8%, #17355d 0, transparent 42%), radial-gradient(ellipse at 88% 12%, #34456f 0, transparent 46%), #111d33; background-size: auto; animation: none; }
-    body::before { opacity: .16; }
-    .background-container { opacity: .22; }
-    .container { width: min(1240px, 100%); max-width: none; margin: 28px auto 0; }
-    .navbar { border-color: rgba(175,198,226,.24); box-shadow: 0 16px 42px rgba(2,8,24,.3); }
-    .card { border-color: rgba(175,198,226,.24); box-shadow: 0 22px 58px rgba(2,8,24,.3); }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 26px 64px rgba(2,8,24,.36); }
-    .entry-card { background: linear-gradient(145deg,rgba(24,43,70,.98),rgba(19,35,59,.96)); border-color: rgba(169,195,220,.2); box-shadow: 0 12px 28px rgba(2,8,24,.22); }
-    .entry-card:hover { box-shadow: 0 16px 34px rgba(2,8,24,.3); }
-    .campus-frame-footer { width: min(1180px, 100%); }
-    @media (max-width: 640px) { body { padding: 0 12px 20px; } .container { margin-top: 18px; } }
-
-    /* Dreamy CampusHelp palette inspired by the supplied skyline and room references. */
-    :root { --bg-primary:#f8f5f3; --bg-secondary:rgba(255,255,255,.9); --bg-tertiary:#fffaf5; --text-primary:#273953; --text-secondary:#64738a; --text-tertiary:#7b8797; --neural-cyan:#59bdbb; --neural-purple:#8494e8; --neural-pink:#ee94a9; --neural-blue:#648ce2; --border-color:rgba(80,111,146,.2); }
-    body { background:radial-gradient(ellipse at 12% 0%,#fff0dc 0,transparent 40%),radial-gradient(ellipse at 92% 14%,#e8e5ff 0,transparent 43%),linear-gradient(145deg,#f8f4ed,#fff7f3 48%,#f1f4fc); color:#293b55; }
-    body::before { opacity:0; background-image:none; }
-    .background-container { display:none !important; }
-    .campus-frame-header { background:rgba(255,252,248,.88); color:#293b55; border-color:rgba(80,111,146,.18); box-shadow:0 12px 32px rgba(74,86,120,.1); }
-    .campus-mark { background:linear-gradient(145deg,#a9e3d5,#c3c3f3); color:#293b55; }
-    .campus-frame-header nav a { color:#405675; }
-    .campus-frame-header nav .campus-next { background:linear-gradient(110deg,#a9e3d5,#c8d5ff); color:#273953; }
-    .campus-flow-label { color:#75839a; }
-    .campus-frame-footer { color:#78849a; border-color:rgba(80,111,146,.18); }
-    input, textarea, select { accent-color:#6dbeb7; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
-
-    body { background:radial-gradient(ellipse at 14% 0%,#ffead7 0,transparent 40%),radial-gradient(ellipse at 91% 13%,#e5e3ff 0,transparent 44%),linear-gradient(145deg,#f6f3ed,#fff8f4 52%,#f0f4fc); color:#293b55; }
-    .navbar { background:rgba(255,252,248,.9); border-color:rgba(79,112,149,.18); box-shadow:0 12px 34px rgba(62,86,125,.1); }
-    .navbar h1 { background:linear-gradient(110deg,#467bad,#7b83c7); -webkit-background-clip:text; background-clip:text; }
-    .navbar .user-info { color:#64748a; }
-    .navbar .logout-btn { background:#fff1ed; color:#a95e64; border-color:rgba(195,116,119,.3); box-shadow:none; }
-    .card { background:rgba(255,253,250,.94); border-color:rgba(79,112,149,.18); box-shadow:0 20px 54px rgba(62,86,125,.12); }
-    .card:hover { box-shadow:0 23px 58px rgba(62,86,125,.14); }
-    .card h2 { background:linear-gradient(110deg,#4b86b7,#7d83c8 60%,#bb849f); -webkit-background-clip:text; background-clip:text; }
-    form label { color:#50647d; }
-    input[type="text"],input[type="email"],input[type="number"],input[type="tel"],textarea,select { background:#fff; color:#293b55; border-color:rgba(89,119,153,.24); }
-    input::placeholder,textarea::placeholder { color:#91a0b0; }
-    input:focus,textarea:focus,select:focus { border-color:#70bdb8; box-shadow:0 0 0 3px rgba(109,190,183,.16); }
-    .btn { background:linear-gradient(110deg,#73c9bd,#8294e8); box-shadow:0 9px 24px rgba(112,151,200,.2); }
-    .alert { color:#9b5258; background:#fff0ed; border-color:#f0c8c3; box-shadow:none; }
-
-  </style>
+  <title>Student profile · CampusHelp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/campushelp.css">
 </head>
 <body>
-  <header class="campus-frame-header"><a class="campus-wordmark" href="/login" aria-label="CampusHelp home"><span class="campus-mark">C</span><span>CampusHelp</span></a><nav aria-label="Journey navigation"><span class="campus-flow-label">Step 2 of 3 · Student profile</span><a href="/extension">Your workspace <span aria-hidden="true">→</span></a></nav></header>
-  <!-- Corner background triangles -->
-  <div class="background-container">
-    <div class="triangle-group-1" id="triangle1">
-      <svg width="100%" height="100%" viewBox="0 0 388 387" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g>
-          <path
-            d="M116.13 125.931C113.934 106.917 133.046 92.5888 150.681 100.028L291.135 159.272C308.916 166.772 311.855 190.733 296.416 202.309L173.456 294.495C158.016 306.071 135.839 296.532 133.624 277.362L116.13 125.931Z"
-            fill="url(#gradient1)"/>
-          <path
-            d="M141.702 155.147C139.265 135.955 158.615 121.386 176.385 129.033L248.166 159.923C265.797 167.51 268.655 191.313 253.321 202.859L191.385 249.492C176.051 261.037 153.965 251.711 151.547 232.669L141.702 155.147Z"
-            fill="black"/>
-        </g>
-        <defs>
-          <linearGradient id="gradient1" x1="304.91" y1="110.015" x2="82.4806" y2="276.775" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FF0D0D"/>
-            <stop offset="1" stop-color="#E7D000"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-
-    <div class="triangle-group-2" id="triangle2">
-      <svg width="100%" height="100%" viewBox="0 0 388 387" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g>
-          <path
-            d="M116.13 125.931C113.934 106.917 133.046 92.5888 150.681 100.028L291.135 159.272C308.916 166.772 311.855 190.733 296.416 202.309L173.456 294.495C158.016 306.071 135.839 296.532 133.624 277.362L116.13 125.931Z"
-            fill="url(#gradient2)"/>
-          <path
-            d="M141.702 155.147C139.265 135.955 158.615 121.386 176.385 129.033L248.166 159.923C265.797 167.51 268.655 191.313 253.321 202.859L191.385 249.492C176.051 261.037 153.965 251.711 151.547 232.669L141.702 155.147Z"
-            fill="black"/>
-        </g>
-        <defs>
-          <linearGradient id="gradient2" x1="304.91" y1="110.015" x2="82.4806" y2="276.775" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FF0D0D"/>
-            <stop offset="0.576923" stop-color="#2915A5"/>
-            <stop offset="1" stop-color="#000DC8"/>
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-  </div>
-
-  <div class="container">
-    <nav class="navbar">
-      <h1>Welcome, {{user.name}}</h1>
-      <div class="user-info">
-        <a href="/data" class="btn">Refresh</a>
-        <a href="/logout" class="logout-btn">Logout</a>
-      </div>
+<div class="page">
+  <header class="top dark">
+    <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
+    <nav aria-label="Pages">
+      <a href="/login">Welcome</a>
+      <a href="/signup">Create account</a>
+      <a href="/data" aria-current="page">Student profile</a>
+      <a href="/extension">Workspace</a>
+      <a href="/compare-colleges">Compare colleges</a>
+      <a href="/logout">Log out</a>
     </nav>
-
-    <div class="card">
-      {{#if error}}
-        <div class="alert">{{error}}</div>
-      {{/if}}
-
-      <h2>Data Entry</h2>
-
-      <form action="/data" method="POST">
-        <input type="text"   name="name"                    placeholder="Name"                      required>
-        <input type="number" name="age"                     placeholder="Age"                       required>
-        <input type="text"   name="mobileNumber"            placeholder="Mobile Number"             required>
-        <input type="email"  name="emailId"                 placeholder="Email ID"                  required>
-        <input type="text"   name="adharNumber"             placeholder="Aadhar Number"             required>
-        <input type="text"   name="address"                 placeholder="Address"                   required>
-        <input type="text"   name="fathersName"             placeholder="Father's Name"             required>
-        <input type="text"   name="mothersName"             placeholder="Mother's Name"             required>
-        <input type="text"   name="fatherMobileNumber"      placeholder="Father Mobile Number"      required>
-        <input type="email"  name="fatherEmail"             placeholder="Father Email"              required>
-        <input type="text"   name="motherMobileNumber"      placeholder="Mother Mobile Number"      required>
-        <input type="email"  name="motherEmail"             placeholder="Mother Email"              required>
-        <input type="text"   name="boardOfEducation"        placeholder="Board of Education"        required>
-        <input type="number" step="0.01" name="seniorSecondaryPercentage" placeholder="Senior Secondary %" required>
-        <input type="number" step="0.01" name="secondaryPercentage"       placeholder="Secondary %"        required>
-        <input type="text"   name="subjects"                placeholder="Subjects (comma separated)" required>
-
-        <div class="form-actions">
-          <button type="submit" class="btn">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // scroll‑driven triangle motion
-    const triangle1 = document.getElementById('triangle1');
-    const triangle2 = document.getElementById('triangle2');
-
-    const initialRotation1 = 325.932;
-    const initialRotation2 = 251.777;
-
-    let ticking = false;
-
-    function updateTriangles() {
-      const scrollY = window.scrollY || window.pageYOffset;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const maxScroll = documentHeight - windowHeight || 1;
-
-      const scrollPercent = Math.min(1, Math.max(0, scrollY / maxScroll));
-
-      const rotate1 = initialRotation1 + scrollPercent * 180;
-      const translateX1 = scrollPercent * 60;
-      const translateY1 = Math.sin(scrollPercent * Math.PI * 2) * 30;
-      const scale1 = 1 + Math.sin(scrollPercent * Math.PI * 2) * 0.06;
-
-      const rotate2 = initialRotation2 - scrollPercent * 180;
-      const translateX2 = -scrollPercent * 60;
-      const translateY2 = Math.cos(scrollPercent * Math.PI * 2) * 30;
-      const scale2 = 1 + Math.cos(scrollPercent * Math.PI * 2) * 0.06;
-
-      triangle1.style.transform = `
-        translate(-40%, 40%)
-        translate(${translateX1}px, ${translateY1}px)
-        rotate(${rotate1}deg)
-        scale(${scale1})
-      `;
-
-      triangle2.style.transform = `
-        translate(40%, -40%)
-        translate(${translateX2}px, ${translateY2}px)
-        rotate(${rotate2}deg)
-        scale(${scale2})
-      `;
-
-      ticking = false;
-    }
-
-    function requestTick() {
-      if (!ticking) {
-        window.requestAnimationFrame(updateTriangles);
-        ticking = true;
-      }
-    }
-
-    window.addEventListener('scroll', requestTick);
-    window.addEventListener('resize', updateTriangles);
-    updateTriangles();
-  </script>
-  <footer class="campus-frame-footer"><span>CampusHelp · Your college journey, organized</span><span>Welcome · Profile · Workspace</span></footer>
+  </header>
+  <main>
+<div class="prof">
+ <div class="shelfside"><div class="stick"><div><h1>Student profile</h1><p>Step 2 of 3. Fill it in once, then copy any detail from your workspace.</p><p class="count" id="count" role="status"></p></div>
+  <div class="shelf" id="shelf" aria-hidden="true"><img src="/img/s1.webp" alt="" style="--h:77%"><img src="/img/s2.webp" alt="" style="--h:70%"><img src="/img/s3.webp" alt="" style="--h:100%"><img src="/img/s4.webp" alt="" style="--h:87%"><img src="/img/s5.webp" alt="" style="--h:71%"></div></div></div>
+ <form class="fields" id="profileForm" action="/data" method="POST">
+      {{#if error}}<div class="alert" role="alert" style="margin-bottom:24px">{{error}}</div>{{/if}}
+      <fieldset>
+        <legend>Student</legend>
+        <div><label for="name">Name</label><input type="text" id="name" name="name" required></div>
+        <div><label for="age">Age</label><input type="number" id="age" name="age" required></div>
+        <div><label for="mobileNumber">Mobile number</label><input type="text" id="mobileNumber" name="mobileNumber" required></div>
+        <div><label for="emailId">Email ID</label><input type="email" id="emailId" name="emailId" required></div>
+        <div><label for="adharNumber">Aadhar number</label><input type="text" id="adharNumber" name="adharNumber" required></div>
+        <div><label for="address">Address</label><input type="text" id="address" name="address" required></div>
+      </fieldset>
+      <fieldset>
+        <legend>Parents</legend>
+        <div><label for="fathersName">Father's name</label><input type="text" id="fathersName" name="fathersName" required></div>
+        <div><label for="mothersName">Mother's name</label><input type="text" id="mothersName" name="mothersName" required></div>
+        <div><label for="fatherMobileNumber">Father mobile number</label><input type="text" id="fatherMobileNumber" name="fatherMobileNumber" required></div>
+        <div><label for="motherMobileNumber">Mother mobile number</label><input type="text" id="motherMobileNumber" name="motherMobileNumber" required></div>
+        <div><label for="fatherEmail">Father email</label><input type="email" id="fatherEmail" name="fatherEmail" required></div>
+        <div><label for="motherEmail">Mother email</label><input type="email" id="motherEmail" name="motherEmail" required></div>
+      </fieldset>
+      <fieldset>
+        <legend>Academics</legend>
+        <div><label for="boardOfEducation">Board of education</label><input type="text" id="boardOfEducation" name="boardOfEducation" required></div>
+        <div><label for="subjects">Subjects (comma separated)</label><input type="text" id="subjects" name="subjects" required></div>
+        <div><label for="seniorSecondaryPercentage">Senior secondary %</label><input type="number" step="0.01" id="seniorSecondaryPercentage" name="seniorSecondaryPercentage" required></div>
+        <div><label for="secondaryPercentage">Secondary %</label><input type="number" step="0.01" id="secondaryPercentage" name="secondaryPercentage" required></div>
+      </fieldset>
+      <div><button type="submit" class="btn">Save profile</button></div>
+    </form>
+</div>
+  </main>
+  <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
+</div>
+<script src="/js/main.js"></script>
 </body>
 </html>
