@@ -14,16 +14,23 @@
   <header class="top dark">
     <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
     <nav aria-label="Pages">
+      {{#if user}}
       <a href="/login">Welcome</a>
-      <a href="/signup">Create account</a>
       <a href="/data">Student profile</a>
       <a href="/extension">Workspace</a>
       <a href="/compare-colleges" aria-current="page">Compare colleges</a>
+      <a href="/applications">Applications</a>
       <a href="/logout">Log out</a>
+      {{else}}
+      <a href="/login">Welcome</a>
+      <a href="/compare-colleges" aria-current="page">Compare colleges</a>
+      <a href="/signup">Create account</a>
+      <a href="/login#login">Log in</a>
+      {{/if}}
     </nav>
   </header>
   <main class="cmp">
-<div class="head"><div class="lead"><h1>Compare engineering colleges</h1><p>Select up to four colleges to compare the same admissions list side by side. Figures use the 2025 NIRF Engineering disclosures for academic year <span style="white-space:nowrap">2023–24</span> where available.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+<div class="head"><div class="lead"><h1>Compare engineering colleges</h1><p>The complete NIRF 2025 Engineering top 50, plus a few more colleges. Pick up to four to see them side by side. Figures are for academic year <span style="white-space:nowrap">2023–24</span>.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
  <div class="band"><div class="in pick">
    <div class="tray">
     <div class="slots" id="collegePile" aria-hidden="true"><p>Tick a college and its book lands here.</p></div>
@@ -31,18 +38,24 @@
      <div class="row"><button type="button" class="btn" id="compareButton" disabled>Compare selected</button><button type="button" class="btn alt" id="clearButton">Clear</button></div>
      <p class="msg" id="selectionStatus" role="status" aria-live="polite"></p></div>
    </div>
-   <div id="collegeDirectory" role="region" aria-label="College data and selection table"></div>
+   <div>
+    <div class="find"><label for="collegeSearch">Find a college</label><input type="search" id="collegeSearch" placeholder="Name, city or state" autocomplete="off"></div>
+    <p class="note" id="searchStatus" role="status"></p>
+    <div id="collegeDirectory" data-applied="{{applied}}" role="region" aria-label="College data and selection table"></div>
+   </div>
   </div></div>
   <div class="band result" id="compareResults" aria-labelledby="results-title" hidden><div class="in">
    <h2 id="results-title">Side by side</h2>
    <div class="bars" id="comparisonBars"></div>
    <div class="scroll" id="comparisonTable"></div>
-   <p class="note">Definitions: student count is actual UG four-year programme strength; placements are UG four-year graduates placed in 2023–24, as reported in NIRF 2025. A dash means the same NIRF disclosure was not available for that institution. Comparable paper and patent totals are not published in this NIRF engineering disclosure. JEE Main cutoffs depend on the college’s admission route, programme, year and category. College entrance exams may publish scores or ranks instead of percentiles; these vary by branch and counselling round. Check each college’s official admissions page. <a href="https://www.nirfindia.org/Rankings/2025/EngineeringRanking.html" target="_blank" rel="noopener noreferrer">NIRF 2025 Engineering ranks</a> · <a href="https://www.nirfindia.org/Rankings/2025/EngineeringRanking200.html" target="_blank" rel="noopener noreferrer">Rank band 151–200</a> · <a href="https://www.nirfindia.org/Rankings/2025/EngineeringRanking300.html" target="_blank" rel="noopener noreferrer">Rank band 201–300</a>.</p>
+   <p class="note">Every figure is what the college reported to NIRF 2025 for its four-year UG programmes: students enrolled, students who graduated in the minimum time in 2023–24, how many of those were placed, and their median yearly salary. The NIRF rank links to that report. “Not reported” means NIRF does not publish a disclosure for a college outside its ranked list. Entrance cutoffs vary by branch, category and round, so check the admissions page. Source: <a href="https://www.nirfindia.org/Rankings/2025/EngineeringRanking.html" target="_blank" rel="noopener noreferrer">NIRF 2025 Engineering ranking</a>.</p>
   </div></div>
   </main>
   <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
 </div>
 <script src="/js/main.js"></script>
+<script src="/js/split-view.js"></script>
+<script src="/js/colleges.js"></script>
 <script src="/js/college-compare.js"></script>
 </body>
 </html>

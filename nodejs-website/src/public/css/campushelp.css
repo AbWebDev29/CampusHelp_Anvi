@@ -172,7 +172,15 @@ table+.note,.scroll+.note{margin-top:20px}
 .bar{margin-top:14px}.bar div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
 .bar i{display:block;height:26px;margin-top:4px;background:var(--red);transform-origin:0 50%;animation:grow .8s cubic-bezier(.2,.8,.2,1) backwards}
 .bars>div+div .bar i{background:var(--ink)}
-#comparisonTable th:first-child{width:22%}#comparisonTable td{font-weight:500}
+.versus{table-layout:fixed;min-width:calc(130px + var(--n)*170px)}
+.versus td{font-weight:500}.versus tbody th{font-size:15px;color:var(--soft)}
+.versus thead td{border-bottom:7px solid var(--red)}.versus thead th{font-size:17px}
+.versus tr>:first-child{position:sticky;left:0;z-index:1;width:130px;background:var(--paper)}
+.versus small{display:block;font-size:15px;color:var(--soft)}
+.find{max-width:420px}.find+.note{margin:8px 0 14px}
+#collegeDirectory tr[hidden]{display:none}
+.stamp{display:inline-block;padding:2px 9px;border:2px solid var(--red);border-radius:3px;color:var(--deep);font-size:14px;font-weight:700;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 footer{background:var(--ink);color:var(--paper);padding:26px var(--gut);display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:15px}
 
@@ -186,6 +194,8 @@ footer{background:var(--ink);color:var(--paper);padding:26px var(--gut);display:
 .split-view-toolbar a{background:var(--paper);color:var(--ink)}
 .split-view-hint{padding:8px 14px;font-size:14px;background:var(--blush)}
 .split-view-frame{flex:1;width:100%;border:0;background:#fff}
+.split-view-panel [hidden]{display:none}
+.split-view-away{flex:1;display:grid;align-content:center;justify-items:start;gap:18px;padding:32px}
 @media(max-width:900px){.split-view-active{overflow:hidden}.split-view-active .page{width:100%;visibility:hidden}.split-view-panel{width:100vw;border-left:0}.split-view-title{display:none}.split-view-toolbar{justify-content:space-between}}
 
 @keyframes turn{to{rotate:360deg}}

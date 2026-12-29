@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applications · CampusHelp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/campushelp.css">
+</head>
+<body>
+<div class="page">
+  <header class="top dark">
+    <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
+    <nav aria-label="Pages">
+      <a href="/login">Welcome</a>
+      <a href="/signup">Create account</a>
+      <a href="/data">Student profile</a>
+      <a href="/extension">Workspace</a>
+      <a href="/compare-colleges">Compare colleges</a>
+      <a href="/applications" aria-current="page">Applications</a>
+      <a href="/logout">Log out</a>
+    </nav>
+  </header>
+  <main>
+<div class="head"><div class="lead"><h1>Your applications</h1><p>Applied somewhere? Add the application ID the college gave you and it is ticked off as applied, here and in the college list.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in pick">
+  <form action="/applications" method="post">
+   <h2>Add one</h2>
+   {{#if error}}<div class="alert" role="alert">{{error}}</div>{{/if}}
+   <div><label for="app-college">College</label><input id="app-college" name="college" list="collegeNames" value="{{form.college}}" maxlength="150" autocomplete="off" required>
+    <datalist id="collegeNames">{{#each colleges}}<option value="{{this.name}}">{{this.short}}</option>{{/each}}</datalist></div>
+   <div><label for="app-id">Application ID</label><input id="app-id" name="applicationId" value="{{form.applicationId}}" maxlength="60" autocomplete="off" required></div>
+   <div><button type="submit" class="btn">Mark as applied</button></div>
+   <p class="note">Not in the list? Type the college’s name. Saving a college again replaces its ID.</p>
+  </form>
+  <div>
+   <h2>Applied{{#if applications}} ({{applications.length}}){{/if}}</h2>
+   {{#if applications}}
+   <table class="stack">
+    <thead><tr><th scope="col">College</th><th scope="col">Application ID</th><th scope="col">Added</th><th scope="col">Links</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+    <tbody>
+     {{#each applications}}
+     <tr><td data-l="College"><span class="stamp">✓ Applied</span> {{this.collegeName}}</td><td data-l="Application ID" class="num">{{this.applicationId}}</td><td data-l="Added">{{this.addedOn}}</td><td data-l="Links">{{#if this.college}}<a href="{{this.college.site}}" target="_blank" rel="noopener noreferrer">College website</a>{{/if}}</td>
+      <td data-l=""><form action="/applications/{{this._id}}/delete" method="post" onsubmit="return confirm('Remove this application from your list?')"><button type="submit" class="copy" aria-label="Remove {{this.collegeName}}">Remove</button></form></td></tr>
+     {{/each}}
+    </tbody>
+   </table>
+   {{else}}
+   <div class="empty"><p>Nothing here yet. Add your first application, or pick a college from the list.</p><a class="btn alt" href="/compare-colleges">Browse colleges</a></div>
+   {{/if}}
+  </div>
+ </div></div>
+  </main>
+  <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
+</div>
+<script src="/js/main.js"></script>
+<script src="/js/split-view.js"></script>
+</body>
+</html>

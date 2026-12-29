@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const applicationController = require('../controllers/applicationController');
 const Data = require('../models/data');
 const User = require('../models/user');
 
@@ -9,7 +10,9 @@ const isAuthenticated = (req, res, next) => {
   if (req.session.user) {
     return next();
   }
-  res.redirect('/login');
+  // Come back here after logging in
+  if (req.method === 'GET') req.session.returnTo = req.originalUrl;
+  res.redirect('/login#login');
 };
 
 // Public routes
@@ -30,6 +33,9 @@ router.get('/login', (req, res) => {
 router.post('/login', authController.login);
 
 router.get('/logout', authController.logout);
+
+// College list and comparison: open to everyone
+router.get('/compare-colleges', applicationController.compare);
 
 // Protected routes
 
@@ -109,9 +115,9 @@ router.get('/extension', isAuthenticated, async (req, res) => {
   }
 });
 
-// College comparison workspace (kept behind the same login as the student workspace).
-router.get('/compare-colleges', isAuthenticated, (req, res) => {
-  res.render('compare-colleges', { user: req.session.user });
-});
+// Application tracker
+router.get('/applications', isAuthenticated, applicationController.list);
+router.post('/applications', isAuthenticated, applicationController.save);
+router.post('/applications/:id/delete', isAuthenticated, applicationController.remove);
 
 module.exports = router;

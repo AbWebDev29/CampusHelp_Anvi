@@ -1,25 +1,7 @@
 (function () {
   'use strict';
 
-  const nirfRanking = 'https://www.nirfindia.org/Rankings/2025/EngineeringRanking.html';
-  const nirfPdf = (id) => `https://www.nirfindia.org/nirfpdfcdn/2025/pdf/Engineering/${id}.pdf`;
-  const colleges = [
-    { id:'vit', short:'VIT', name:'Vellore Institute of Technology (VIT)', location:'Vellore, Tamil Nadu · multiple campuses', students:35957, placements:4031, rank:'16', nirf:nirfPdf('IR-E-U-0490'), admissions:'https://viteee.vit.ac.in/' },
-    { id:'bits', short:'BITS Pilani', name:'BITS Pilani', location:'Pilani, Rajasthan · Goa and Hyderabad campuses', students:10485, placements:2458, rank:'11', nirf:nirfPdf('IR-E-U-0391'), admissions:'https://www.bitsadmission.com/BITSAT_LP/index.html' },
-    { id:'manipal', short:'Manipal', name:'Manipal Institute of Technology (MAHE)', location:'Manipal, Karnataka', students:8226, placements:1140, rank:'59', nirf:nirfPdf('IR-E-C-7252'), admissions:'https://www.manipal.edu/entrancetest.html' },
-    { id:'srm', short:'SRM', name:'SRM Institute of Science and Technology', location:'Chennai, Tamil Nadu · multiple campuses', students:20642, placements:4210, rank:'14', nirf:nirfPdf('IR-E-U-0473'), admissions:'https://www.srmist.edu.in/admission-india/' },
-    { id:'kiit', short:'KIIT', name:'Kalinga Institute of Industrial Technology (KIIT)', location:'Bhubaneswar, Odisha', students:13662, placements:1236, rank:'36', nirf:nirfPdf('IR-E-U-0356'), admissions:'https://kiitee.kiit.ac.in/' },
-    { id:'amrita', short:'Amrita', name:'Amrita Vishwa Vidyapeetham', location:'Coimbatore, Tamil Nadu · multiple campuses', students:14045, placements:1879, rank:'23', nirf:nirfPdf('IR-E-U-0436'), admissions:'https://www.amrita.edu/admissions/engineering/' },
-    { id:'cu', short:'Chandigarh Univ.', name:'Chandigarh University', location:'Mohali, Punjab', students:13509, placements:1087, rank:'31', nirf:nirfPdf('IR-E-U-0747'), admissions:'https://cucet.cuchd.in/index.aspx' },
-    { id:'lpu', short:'LPU', name:'Lovely Professional University (LPU)', location:'Phagwara, Punjab', students:18640, placements:2754, rank:'48', nirf:nirfPdf('IR-E-U-0379'), admissions:'https://www.lpu.in/nest/btech/' },
-    { id:'jain', short:'JAIN', name:'JAIN (Deemed-to-be University), FET', location:'Bengaluru, Karnataka', students:4735, placements:344, rank:'84', nirf:nirfPdf('IR-E-U-0223'), admissions:'https://set.jainuniversity.ac.in/btech-admissions-in-bangalore' },
-    { id:'upes', short:'UPES', name:'UPES', location:'Dehradun, Uttarakhand', students:6453, placements:1158, rank:'43', nirf:nirfPdf('IR-E-U-0564'), admissions:'https://www.upes.ac.in/admissions/admission-alerts/upeseat' },
-    { id:'rvce', short:'RVCE', name:'R.V. College of Engineering (RVCE)', location:'Bengaluru, Karnataka', students:null, placements:null, rank:'—', nirf:nirfRanking, admissions:'https://rvce.edu.in/' },
-    { id:'ramaiah', short:'Ramaiah', name:'M. S. Ramaiah Institute of Technology', location:'Bengaluru, Karnataka', students:4814, placements:787, rank:'75', nirf:nirfPdf('IR-E-C-1331'), admissions:'https://www.msrit.edu/admissions.html' },
-    { id:'bms', short:'BMSCE', name:'B.M.S. College of Engineering', location:'Bengaluru, Karnataka', students:null, placements:null, rank:'151–200 band', nirf:'https://www.nirfindia.org/Rankings/2025/EngineeringRanking200.html', admissions:'https://bmsce.ac.in/' },
-    { id:'dsce', short:'Dayananda Sagar', name:'Dayananda Sagar College of Engineering', location:'Bengaluru, Karnataka', students:null, placements:null, rank:'201–300 band', nirf:'https://www.nirfindia.org/Rankings/2025/EngineeringRanking300.html', admissions:'https://admissions.dsce.edu.in/' }
-  ];
-
+  const colleges = window.COLLEGES;
   const directory = document.getElementById('collegeDirectory');
   const count = document.getElementById('selectionCount');
   const compareButton = document.getElementById('compareButton');
@@ -29,9 +11,18 @@
   const table = document.getElementById('comparisonTable');
   const pile = document.getElementById('collegePile');
   const bars = document.getElementById('comparisonBars');
+  const search = document.getElementById('collegeSearch');
+  const searchStatus = document.getElementById('searchStatus');
+  const applied = JSON.parse(directory.dataset.applied || '{}');
   const selected = new Set();
   const format = (value) => (value == null ? 'Not reported' : new Intl.NumberFormat('en-IN').format(value));
   const external = (href, text) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
+
+  const rupees = (value) => (value == null ? 'Not reported' : `₹${format(value)}`);
+  const has = (college) => Object.prototype.hasOwnProperty.call(applied, college.id);
+  const application = (college) => (has(college)
+    ? `<div><span class="stamp">✓ Applied</span><small>ID ${escapeHtml(applied[college.id])}</small></div>`
+    : `<a href="/applications?college=${college.id}">Mark as applied</a>`);
 
   function renderDirectory() {
     const rows = colleges.map((college) => `<tr data-id="${college.id}">
@@ -40,10 +31,11 @@
         <td data-l="Students" class="num">${format(college.students)}</td>
         <td data-l="Placements" class="num">${format(college.placements)}</td>
         <td data-l="NIRF rank" class="num">${external(college.nirf, college.rank)}</td>
+        <td data-l="Application">${application(college)}</td>
       </tr>`).join('');
     directory.innerHTML = `<table class="stack"><thead><tr>
         <th scope="col">Pick</th><th scope="col">College</th><th scope="col">Students</th>
-        <th scope="col">Placements</th><th scope="col">NIRF rank</th>
+        <th scope="col">Placements</th><th scope="col">NIRF rank</th><th scope="col">Application</th>
       </tr></thead><tbody>${rows}</tbody></table>`;
   }
 
@@ -77,6 +69,7 @@
       checkbox.checked = checked;
       checkbox.disabled = !checked && selected.size >= 4;
     });
+    filter();
     if (selected.size < 2) results.hidden = true;
     if (!results.hidden) renderComparison();
   }
@@ -92,17 +85,35 @@
       return `<div><h3>${title}</h3>${rows}</div>`;
     }).join('');
 
-    const columns = [
-      ['College', (college) => escapeHtml(college.name)],
+    // One column per college, one row per fact.
+    const facts = [
+      ['NIRF 2025 rank', (college) => external(college.nirf, college.rank)],
+      ['NIRF score', (college) => (college.score == null ? 'Not reported' : college.score.toFixed(2))],
       ['Location', (college) => escapeHtml(college.location)],
-      ['NIRF Engineering 2025 rank', (college) => external(college.nirf, college.rank)],
-      ['Research papers and patents', () => 'Not published in a comparable field'],
-      ['JEE Main and exam cutoffs', () => 'Varies by branch, year, category and round'],
-      ['Admissions', (college) => external(college.admissions, 'Official admissions page')]
+      ['Students', (college) => format(college.students)],
+      ['Graduated 2023–24', (college) => format(college.graduates)],
+      ['Placed', (college) => format(college.placements)],
+      ['Median salary, per year', (college) => rupees(college.salary)],
+      ['Website', (college) => external(college.site, 'Official website')],
+      ['Admissions', (college) => (college.admissions ? external(...college.admissions) : 'See the official website')],
+      ['Your application', application]
     ];
-    const head = columns.map(([label]) => `<th scope="col">${label}</th>`).join('');
-    const body = chosen.map((college) => `<tr>${columns.map(([label, cell]) => `<td data-l="${label}">${cell(college)}</td>`).join('')}</tr>`).join('');
-    table.innerHTML = `<table class="stack"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    const head = chosen.map((college) => `<th scope="col">${escapeHtml(college.name)}</th>`).join('');
+    const body = facts.map(([label, cell]) => `<tr><th scope="row">${label}</th>${chosen.map((college) => `<td>${cell(college)}</td>`).join('')}</tr>`).join('');
+    table.innerHTML = `<table class="versus" style="--n:${chosen.length}"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  // Picked colleges stay visible while searching, so they can still be unticked.
+  function filter() {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let found = 0;
+    colleges.forEach((college) => {
+      const text = `${college.name} ${college.short} ${college.location}`.toLowerCase();
+      const match = words.every((word) => text.includes(word));
+      if (match) found += 1;
+      directory.querySelector(`tr[data-id="${college.id}"]`).hidden = !match && !selected.has(college.id);
+    });
+    searchStatus.textContent = words.length ? `${found} of ${colleges.length} colleges match` : `${colleges.length} colleges`;
   }
 
   function escapeHtml(value) {
@@ -115,6 +126,7 @@
     status.textContent = '';
     update();
   });
+  search.addEventListener('input', filter);
   compareButton.addEventListener('click', () => {
     results.hidden = false;
     renderComparison();

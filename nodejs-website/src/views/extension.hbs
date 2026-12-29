@@ -19,12 +19,13 @@
       <a href="/data">Student profile</a>
       <a href="/extension" aria-current="page">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
+      <a href="/applications">Applications</a>
       <a href="/logout">Log out</a>
     </nav>
   </header>
   <main>
 <div class="work dark"><div class="play"><img src="/img/uke.webp" alt="A relaxed student playing the ukulele"><svg class="note-up" viewBox="0 0 44 48"><path d="M10 0H44V36A9 9 0 1 1 36 27V10H18V33A9 9 0 1 1 10 24Z"/></svg></div>
-  <div class="lead"><h1>Welcome, {{user.name}}</h1><p>Press Copy next to any saved detail and paste it into an application form.</p><div class="row user-info"><a class="btn" href="/data">Edit profile</a><a class="btn alt" href="/logout">Log out</a></div></div></div>
+  <div class="lead"><h1>Welcome, {{user.name}}</h1><p>Press Copy next to any saved detail and paste it into an application form.</p><div class="row user-info"><a class="btn" href="/data">Edit profile</a><a class="btn alt" href="/applications">Track applications</a><a class="btn alt" href="/logout">Log out</a></div></div></div>
  <div class="band"><div class="in"><h2>Your stored information</h2>
       {{#if error}}<div class="alert" role="alert" style="margin-top:24px">{{error}}</div>{{/if}}
       {{#if dataEntries}}
@@ -80,7 +81,7 @@
           <tr><td data-l="College / campus">JAIN (Deemed-to-be University), Faculty of Engineering &amp; Technology</td><td data-l="Entrance route">JET (B.Tech); exemptions available for specified national/state exams</td><td data-l="Application window">Check the current JET admission notice</td><td data-l="Exam window">JET B.Tech: 30 Apr–1 May 2026</td><td data-l="Result / status">JET result announced 2 May 2026</td><td data-l="Official link"><a href="https://set.jainuniversity.ac.in/btech-admissions-in-bangalore" target="_blank" rel="noopener noreferrer">JAIN B.Tech admissions</a></td></tr>
           <tr><td data-l="College / campus">UPES, Dehradun</td><td data-l="Entrance route">UPESEAT, JEE Main, CUET, SAT or qualifying-board route (programme dependent)</td><td data-l="Application window">2026 admission cycle closed; see official portal for next cycle</td><td data-l="Exam window">UPESEAT slots / accepted scores vary by admission route</td><td data-l="Result / status">2026 cycle closed</td><td data-l="Official link"><a href="https://www.upes.ac.in/admissions/admission-alerts/upeseat" target="_blank" rel="noopener noreferrer">UPES B.Tech admissions</a></td></tr>
           <tr><td data-l="College / campus">R.V. College of Engineering (RVCE), Bengaluru</td><td data-l="Entrance route">COMEDK UGET / KCET; other quotas have separate criteria</td><td data-l="Application window">COMEDK: 3 Feb–23 Mar 2026</td><td data-l="Exam window">COMEDK UGET: 9 May 2026</td><td data-l="Result / status">COMEDK scorecard released 29 May; counselling separately</td><td data-l="Official link"><a href="https://rvce.edu.in/" target="_blank" rel="noopener noreferrer">RVCE official site</a></td></tr>
-          <tr><td data-l="College / campus">Ramaiah Institute of Technology, Bengaluru</td><td data-l="Entrance route">COMEDK UGET / KCET; quota-specific admission process</td><td data-l="Application window">COMEDK: 3 Feb–23 Mar 2026</td><td data-l="Exam window">COMEDK UGET: 9 May 2026</td><td data-l="Result / status">COMEDK scorecard released 29 May; counselling separately</td><td data-l="Official link"><a href="https://www.msrit.edu/admissions.html" target="_blank" rel="noopener noreferrer">Ramaiah admissions</a></td></tr>
+          <tr><td data-l="College / campus">Ramaiah Institute of Technology, Bengaluru</td><td data-l="Entrance route">COMEDK UGET / KCET; quota-specific admission process</td><td data-l="Application window">COMEDK: 3 Feb–23 Mar 2026</td><td data-l="Exam window">COMEDK UGET: 9 May 2026</td><td data-l="Result / status">COMEDK scorecard released 29 May; counselling separately</td><td data-l="Official link"><a href="https://www.msrit.edu/" target="_blank" rel="noopener noreferrer">Ramaiah admissions</a></td></tr>
           <tr><td data-l="College / campus">BMS College of Engineering, Bengaluru</td><td data-l="Entrance route">COMEDK UGET / KCET; quota-specific admission process</td><td data-l="Application window">COMEDK: 3 Feb–23 Mar 2026</td><td data-l="Exam window">COMEDK UGET: 9 May 2026</td><td data-l="Result / status">COMEDK scorecard released 29 May; counselling separately</td><td data-l="Official link"><a href="https://bmsce.ac.in/" target="_blank" rel="noopener noreferrer">BMSCE official site</a></td></tr>
           <tr><td data-l="College / campus">Dayananda Sagar College of Engineering, Bengaluru</td><td data-l="Entrance route">COMEDK UGET / KCET; quota-specific admission process</td><td data-l="Application window">COMEDK: 3 Feb–23 Mar 2026</td><td data-l="Exam window">COMEDK UGET: 9 May 2026</td><td data-l="Result / status">COMEDK scorecard released 29 May; counselling separately</td><td data-l="Official link"><a href="https://admissions.dsce.edu.in/" target="_blank" rel="noopener noreferrer">DSCE admissions</a></td></tr>
         </tbody>
@@ -88,16 +89,8 @@
   </main>
   <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
 </div>
-  <aside class="split-view-panel" id="campusSplitView" aria-label="Split view" aria-hidden="true">
-      <div class="split-view-toolbar">
-        <button type="button" id="closeSplitView">Back to CampusHelp</button>
-        <span class="split-view-title" id="splitViewTitle">Linked page</span>
-        <a id="openSplitTarget" href="#" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
-      </div>
-      <div class="split-view-hint">If the website blocks embedded viewing, use “Open separately” to view it in another tab.</div>
-      <iframe class="split-view-frame" id="splitViewFrame" title="Linked page"></iframe>
-    </aside>
 <script src="/js/main.js"></script>
+<script src="/js/split-view.js"></script>
 <script>
     document.addEventListener('click', async (event) => {
       const button = event.target.closest('.copy-field-button');
@@ -142,47 +135,6 @@
         button.disabled = false;
         button.setAttribute('aria-label', originalAriaLabel);
       }, 1400);
-    });
-
-    function openSplitScreen(targetUrl) {
-      const frame = document.getElementById('splitViewFrame');
-      const panel = document.getElementById('campusSplitView');
-      const link = Array.from(document.querySelectorAll('a[href]')).find((item) => item.href === targetUrl);
-      const title = document.getElementById('splitViewTitle');
-      const separateLink = document.getElementById('openSplitTarget');
-      frame.src = targetUrl;
-      frame.title = link ? link.textContent.trim() : 'Linked page';
-      title.textContent = link ? link.textContent.trim() : targetUrl;
-      separateLink.href = targetUrl;
-      document.body.classList.add('split-view-active');
-      panel.setAttribute('aria-hidden', 'false');
-      document.getElementById('closeSplitView').focus();
-      return false;
-    }
-
-    function closeSplitScreen() {
-      const panel = document.getElementById('campusSplitView');
-      document.body.classList.remove('split-view-active');
-      panel.setAttribute('aria-hidden', 'true');
-      document.getElementById('splitViewFrame').src = 'about:blank';
-    }
-
-    document.getElementById('closeSplitView').addEventListener('click', closeSplitScreen);
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && document.body.classList.contains('split-view-active')) closeSplitScreen();
-    });
-
-    // Keep every extension-page link in the same-browser side-by-side workflow.
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest('a[href]');
-      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (link.closest('#campusSplitView') || link.closest('.top') || link.closest('.user-info')) return;
-
-      const targetUrl = link.getAttribute('href');
-      if (!targetUrl || targetUrl.startsWith('#') || !/^https?:\/\//i.test(link.href)) return;
-
-      event.preventDefault();
-      openSplitScreen(link.href);
     });
   </script>
 </body>

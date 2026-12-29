@@ -37,8 +37,10 @@ async function login(req, res) {
     }
     // Set session
     req.session.user = { id: user._id, email: user.email, name: user.name };
-    // Redirect to extension page after login
-    return res.redirect('/extension');
+    // Go back to the page that asked for the login, or to the workspace
+    const returnTo = req.session.returnTo || '/extension';
+    delete req.session.returnTo;
+    return res.redirect(returnTo);
   } catch (err) {
     console.error('Login error:', err);
     return res.render('login', { message: 'Login failed.' });
