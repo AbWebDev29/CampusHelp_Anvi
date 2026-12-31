@@ -86,11 +86,17 @@ async function saveSection(req, res, next) {
 
 async function workspace(req, res, next) {
   try {
-    const [profile, admissions, documents] = await Promise.all([
-      getProfile(req.session.user.id), getAdmissions(), documentList(req.session.user.id)
+    const userId = req.session.user.id;
+    const [profile, admissions, documents, colleges, applications] = await Promise.all([
+      getProfile(userId), getAdmissions(), documentList(userId), getColleges(), Application.find({ user: userId }).lean()
     ]);
+    const applied = new Map(applications.map((item) => [item.collegeKey, item.applicationId]));
+    const privateColleges = colleges.filter((college) => college.isPrivate)
+      .map((college) => ({ ...college, applied: applied.has(college.id), applicationId: applied.get(college.id) }));
     res.set('cache-control', 'no-store').render('extension', {
       user: req.session.user,
+      privateColleges,
+      appliedCount: privateColleges.filter((college) => college.applied).length,
       groups: profile && toGroups(profile),
       documents: documents.filter((doc) => doc.saved),
       missing: documents.filter((doc) => !doc.saved).map((doc) => doc.label).join(', '),
