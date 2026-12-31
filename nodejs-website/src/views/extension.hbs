@@ -31,6 +31,7 @@
       {{#if aadhaarUnsaved}}<div class="alert" role="alert" style="margin-top:24px">Your other details were saved. The Aadhaar number was not, because secure storage is not switched on yet.</div>{{/if}}
       {{#if groups}}
         {{> profile}}
+        {{#if missing}}<p class="note" style="margin-top:24px">Still to upload: {{missing}}. <a href="/data#documents">Add them</a></p>{{/if}}
         {{#if documents}}<h3 style="margin-top:36px">Documents</h3><div class="row">{{#each documents}}<a class="btn alt" href="/documents/{{this.kind}}">Download {{this.label}}</a>{{/each}}</div>{{/if}}
         <p class="note" style="margin-top:24px">To fill a form in one click, install the CampusHelp browser extension (see its README in the project). <a href="/account">Manage your account</a></p>
       {{else}}

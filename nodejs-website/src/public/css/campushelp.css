@@ -264,9 +264,12 @@ footer{background:var(--ink);color:var(--paper);padding:26px var(--gut);display:
 select{width:100%;min-height:50px;padding:11px 13px;font:500 17px/1.4 var(--body);color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:3px}
 .consent{display:flex;gap:12px;align-items:flex-start;font-weight:500}.consent input{flex:none}
 .doc{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-bottom:3px dotted var(--pink)}.doc label{flex:1 0 100%}.doc input{max-width:320px;border:0;background:transparent;padding:0}
-.doc form{display:inline}.doc .copy{grid-row:auto;grid-column:auto}
+.doc .saved:not([hidden]){display:flex;align-items:center;gap:12px}.doc .copy{grid-row:auto;grid-column:auto}
 #documents{margin-top:56px}
 .group .copy-section{margin-top:10px}
 .f dd{overflow-wrap:anywhere}
 .narrow{max-width:560px;display:grid;gap:18px}
 footer a{color:inherit}
+.section{margin-bottom:48px}.section fieldset{margin-bottom:20px}
+.date{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.3fr);gap:6px}.date select{padding-left:8px;padding-right:2px}.label{display:block}
+#profileForm>.note,#profileForm>.consent{margin-bottom:28px}

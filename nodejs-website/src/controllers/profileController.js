@@ -4,7 +4,7 @@ const Data = require('../models/data');
 const Document = require('../models/document');
 const User = require('../models/user');
 const { GROUPS, DOCUMENTS } = require('../profile/fields');
-const { getProfile, saveProfile, clean, toGroups } = require('../services/profile');
+const { getProfile, hasConsented, saveProfile, clean, toGroups } = require('../services/profile');
 const { getColleges, getAdmissions } = require('../services/collegeStore');
 const { currentUser } = require('../security/session');
 const { hasKey, encryptBuffer, decryptBuffer, maskAadhaar } = require('../security/crypto');
@@ -16,45 +16,71 @@ async function documentList(userId) {
   return DOCUMENTS.map((doc) => ({ ...doc, saved: saved.some((item) => item.kind === doc.kind) }));
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const choices = (list, selected) => list.map(([value, text]) => ({ value: String(value), text, selected: String(value) === selected }));
+const range = (from, to) => Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + (to > from ? i : -i));
+
+// Day, month and year dropdowns for a saved YYYY-MM-DD.
+function dateParts(name, value) {
+  const [year, month, day] = (value || '').split('-').map((part) => String(Number(part)));
+  const thisYear = new Date().getFullYear();
+  return [
+    { name: `${name}Day`, placeholder: 'Day', options: choices(range(1, 31).map((n) => [n, n]), day) },
+    { name: `${name}Month`, placeholder: 'Month', options: choices(MONTHS.map((text, i) => [i + 1, text]), month) },
+    { name: `${name}Year`, placeholder: 'Year', options: choices(range(thisYear - 10, thisYear - 60).map((n) => [n, n]), year) }
+  ];
+}
+
 // The form, filled with what is already saved. The Aadhaar number is never sent back to the form.
 function formModel(values) {
   return GROUPS.map((group) => ({
+    id: group.id,
     title: group.title,
     fields: group.fields.map((field) => {
       const aadhaar = field.name === 'adharNumber';
       const value = aadhaar ? '' : values[field.name] || '';
+      const saved = aadhaar && Boolean(values.adharNumber);
       return {
         ...field,
         value,
-        hint: aadhaar && values.adharNumber ? `Saved: ${maskAadhaar(values.adharNumber)}. Leave blank to keep it.` : '',
-        options: field.options && field.options.map((option) => ({ option, selected: option === value }))
+        saved,
+        required: !saved,
+        hint: saved ? `Saved: ${maskAadhaar(values.adharNumber)}. Leave blank to keep it.` : field.hint,
+        parts: field.type === 'date' ? dateParts(field.name, value) : null,
+        options: field.options && choices(field.options.map((option) => [option, option]), value)
       };
     })
   }));
 }
 
-async function renderForm(req, res, { status = 200, error = null, values } = {}) {
-  const saved = (await getProfile(req.session.user.id)) || {};
-  res.status(status).set('cache-control', 'no-store').render('data', {
-    error,
-    groups: formModel({ ...saved, ...values, adharNumber: saved.adharNumber }),
-    documents: await documentList(req.session.user.id),
-    canEncrypt: hasKey()
-  });
+async function editProfile(req, res, next) {
+  try {
+    const userId = req.session.user.id;
+    const [values, consented, documents] = await Promise.all([getProfile(userId), hasConsented(userId), documentList(userId)]);
+    res.set('cache-control', 'no-store').render('data', {
+      groups: formModel(values || {}), consented, documents, canEncrypt: hasKey()
+    });
+  } catch (err) { next(err); }
 }
 
-const editProfile = (req, res, next) => renderForm(req, res).catch(next);
-
-async function save(req, res, next) {
+// Saves one section; the page sends it in the background, so nothing typed elsewhere is lost.
+async function saveSection(req, res, next) {
+  const group = GROUPS.find((item) => item.id === req.params.section);
+  if (!group) return next();
   try {
-    const { values, error } = clean(req.body);
-    const problem = error || (req.body.consent !== 'yes' && 'Tick the consent box to save your details.');
-    if (problem) return await renderForm(req, res, { status: 400, error: problem, values: req.body });
-    const { skippedAadhaar } = await saveProfile(req.session.user.id, values);
-    return res.redirect(skippedAadhaar ? '/extension?aadhaar=unsaved' : '/extension');
+    const userId = req.session.user.id;
+    const saved = (await getProfile(userId)) || {};
+    const { values, error } = clean(req.body, group.fields, { keepAadhaar: Boolean(saved.adharNumber) });
+    if (error) return res.status(400).json({ error });
+    if (req.body.consent !== 'yes' && !(await hasConsented(userId))) return res.status(400).json({ error: 'Tick the consent box to save your details.' });
+    const { skippedAadhaar } = await saveProfile(userId, values);
+    return res.json({
+      message: skippedAadhaar ? 'Saved, except the Aadhaar number: secure storage is not switched on.' : `${group.title} saved.`,
+      aadhaar: values.adharNumber && !skippedAadhaar ? maskAadhaar(values.adharNumber) : undefined
+    });
   } catch (err) {
     console.error('Saving a profile failed:', err.message);
-    return renderForm(req, res, { status: 500, error: 'Failed to save data', values: req.body }).catch(next);
+    return res.status(500).json({ error: 'Could not save. Try again.' });
   }
 }
 
@@ -67,6 +93,7 @@ async function workspace(req, res, next) {
       user: req.session.user,
       groups: profile && toGroups(profile),
       documents: documents.filter((doc) => doc.saved),
+      missing: documents.filter((doc) => !doc.saved).map((doc) => doc.label).join(', '),
       admissions: admissions.map((row) => ({ ...row, checked: row.checkedOn && dateIn(row.checkedOn) })),
       aadhaarUnsaved: req.query.aadhaar === 'unsaved'
     });
@@ -145,7 +172,8 @@ async function download(req, res, next) {
 async function removeDocument(req, res, next) {
   try {
     if (known(req.params.kind)) await Document.deleteOne({ user: req.session.user.id, kind: req.params.kind });
-    res.redirect('/data#documents');
+    if (req.accepts(['html', 'json']) === 'json') return res.json({ removed: true });
+    return res.redirect('/data#documents');
   } catch (err) { next(err); }
 }
 
@@ -165,4 +193,4 @@ async function deleteAccount(req, res, next) {
   } catch (err) { return next(err); }
 }
 
-module.exports = { editProfile, save, workspace, apply, profileJson, upload, download, removeDocument, account, deleteAccount };
+module.exports = { editProfile, saveSection, workspace, apply, profileJson, upload, download, removeDocument, account, deleteAccount };

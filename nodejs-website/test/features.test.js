@@ -15,12 +15,15 @@ test('Aadhaar encryption round trips, masks and reads old plain values', () => {
 });
 
 test('profile validation and display rows', () => {
-  const body = { name: 'A', age: '18', mobileNumber: '1', emailId: 'a@b.test', address: 'x', fathersName: 'f', mothersName: 'm', fatherMobileNumber: '1', motherMobileNumber: '1', fatherEmail: 'f@b.test', motherEmail: 'm@b.test', boardOfEducation: 'CBSE', subjects: 'Maths', secondaryPercentage: '90', seniorSecondaryPercentage: '91', adharNumber: '1234 5678 9012' };
+  const body = { dateOfBirth: '2008-05-04', gender: 'Female', category: 'General', state: 'Delhi', pincode: '110001', school10: 's', year10: '2024', school12: 's', year12: '2026', jeeMainPercentile: '90', jeeMainRank: '10', otherExams: 'None', name: 'A', age: '18', mobileNumber: '1', emailId: 'a@b.test', address: 'x', fathersName: 'f', mothersName: 'm', fatherMobileNumber: '1', motherMobileNumber: '1', fatherEmail: 'f@b.test', motherEmail: 'm@b.test', boardOfEducation: 'CBSE', subjects: 'Maths', secondaryPercentage: '90', seniorSecondaryPercentage: '91', adharNumber: '1234 5678 9012' };
   const { values } = clean(body);
   assert.equal(values.adharNumber, '123456789012');
   assert.match(clean({ ...body, adharNumber: '12' }).error, /12 digits/);
   assert.match(clean({ ...body, secondaryPercentage: '120' }).error, /range/);
   assert.match(clean({ ...body, name: { $ne: '' } }).error, /required/);
+  assert.match(clean({ ...body, gender: '' }).error, /Gender: required/);
+  assert.equal(clean({ ...body, dateOfBirth: '', dateOfBirthDay: '4', dateOfBirthMonth: '5', dateOfBirthYear: '2008' }).values.dateOfBirth, '2008-05-04');
+  assert.match(clean({ ...body, dateOfBirth: '', dateOfBirthDay: '31', dateOfBirthMonth: '2', dateOfBirthYear: '2008' }).error, /does not exist/);
   const rows = toGroups(values).flatMap((group) => group.rows);
   assert.equal(rows.find((row) => row.label === 'Class 12 %').copy, '91');
   assert.equal(rows.find((row) => row.private).shown, 'XXXX XXXX 9012');

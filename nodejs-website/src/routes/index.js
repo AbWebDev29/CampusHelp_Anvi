@@ -34,7 +34,7 @@ router.get('/compare-colleges', applicationController.compare);
 
 // Protected routes
 router.get('/data', isAuthenticated, profileController.editProfile);
-router.post('/data', isAuthenticated, profileController.save);
+router.post('/data/:section', isAuthenticated, profileController.saveSection);
 router.get('/extension', isAuthenticated, profileController.workspace);
 router.get('/apply/:college', isAuthenticated, profileController.apply);
 

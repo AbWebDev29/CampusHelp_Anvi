@@ -17,15 +17,28 @@ function toValues(entry) {
 }
 
 const getProfile = async (userId) => toValues(await latest(userId));
+const hasConsented = async (userId) => Boolean((await latest(userId) || {}).consentAt);
 
-// Returns { values } ready to store, or { error } naming the first problem.
-function clean(body = {}) {
+// The date of birth arrives as three dropdowns.
+function joinDate(body, name) {
+  const [y, m, d] = ['Year', 'Month', 'Day'].map((part) => Number(body[name + part]));
+  if (!y || !m || !d) return '';
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCMonth() !== m - 1 || date > new Date()) return 'invalid';
+  return date.toISOString().slice(0, 10);
+}
+
+// Checks one section (or any list of fields). Returns { values } or { error } naming the first problem.
+// keepAadhaar: a number is already saved, so an empty box keeps it.
+function clean(body = {}, fields = FIELDS, { keepAadhaar = false } = {}) {
   const values = {};
-  for (const field of FIELDS) {
-    const raw = typeof body[field.name] === 'string' ? body[field.name].trim().slice(0, 300) : '';
+  for (const field of fields) {
+    let raw = typeof body[field.name] === 'string' ? body[field.name].trim().slice(0, 300) : '';
+    if (field.type === 'date' && !raw) raw = joinDate(body, field.name);
+    if (field.name === 'adharNumber') raw = raw.replace(/[\s-]/g, '');
     const fail = (why) => ({ error: `${field.label}: ${why}` });
     if (!raw) {
-      if (field.required) return fail('required');
+      if (!(field.name === 'adharNumber' && keepAadhaar)) return fail('required');
       values[field.name] = '';
       continue;
     }
@@ -34,20 +47,20 @@ function clean(body = {}) {
       const number = Number(raw);
       if (!Number.isFinite(number) || number < (field.min ?? -Infinity) || number > (field.max ?? Infinity)) return fail('that number is out of range');
     }
-    if (field.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return fail('use a valid date');
+    if (field.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return fail('that date does not exist or is in the future');
+    if (field.name === 'pincode' && !/^\d{6}$/.test(raw)) return fail('enter 6 digits');
+    if (field.name === 'adharNumber' && !/^\d{12}$/.test(raw)) return fail('enter 12 digits');
     values[field.name] = raw;
   }
-  if (values.pincode && !/^\d{6}$/.test(values.pincode)) return { error: 'PIN code: enter 6 digits' };
-  values.adharNumber = values.adharNumber.replace(/[\s-]/g, '');
-  if (values.adharNumber && !/^\d{12}$/.test(values.adharNumber)) return { error: 'Aadhaar number: enter 12 digits' };
   return { values };
 }
 
-// An empty Aadhaar box keeps the number already saved. Without DATA_KEY a new number is not stored.
+// Stores the given fields only. Without DATA_KEY a new Aadhaar number is not stored.
 async function saveProfile(userId, values) {
   const current = await latest(userId);
-  const set = { ...values, subjects: values.subjects.split(',').map((s) => s.trim()).filter(Boolean), consentAt: new Date() };
-  for (const name of ['year10', 'year12', 'jeeMainPercentile', 'jeeMainRank']) set[name] = set[name] === '' ? null : Number(set[name]);
+  const set = { ...values, consentAt: (current && current.consentAt) || new Date() };
+  if ('subjects' in values) set.subjects = values.subjects.split(',').map((s) => s.trim()).filter(Boolean);
+  for (const name of ['year10', 'year12', 'jeeMainPercentile', 'jeeMainRank']) if (name in set) set[name] = Number(set[name]);
   const skippedAadhaar = Boolean(values.adharNumber) && !hasKey();
   if (values.adharNumber && hasKey()) set.adharNumber = encrypt(values.adharNumber);
   else delete set.adharNumber;
@@ -71,4 +84,4 @@ function toGroups(values) {
   })).filter((group) => group.rows.length);
 }
 
-module.exports = { getProfile, saveProfile, clean, toValues, toGroups };
+module.exports = { getProfile, hasConsented, saveProfile, clean, toValues, toGroups };

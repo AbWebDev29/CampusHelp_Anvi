@@ -28,42 +28,51 @@
 <div class="prof">
  <div class="shelfside"><div class="stick"><div><h1>Student profile</h1><p>Step 2 of 3. Fill it in once, then copy any detail from your workspace.</p><p class="count" id="count" role="status"></p></div>
   <div class="shelf" id="shelf" aria-hidden="true"><img src="/img/s1.webp" alt="" style="--h:77%"><img src="/img/s2.webp" alt="" style="--h:70%"><img src="/img/s3.webp" alt="" style="--h:100%"><img src="/img/s4.webp" alt="" style="--h:87%"><img src="/img/s5.webp" alt="" style="--h:71%"></div></div></div>
- <div class="fields"><form id="profileForm" action="/data" method="POST">
-      {{#if error}}<div class="alert" role="alert" style="margin-bottom:24px">{{error}}</div>{{/if}}
+ <div class="fields"><div id="profileForm">
+      <p class="note">Everything is compulsory. Save each section as you finish it.</p>
+      {{#unless consented}}
+      <label class="consent"><input type="checkbox" id="consent" value="yes"> <span>I agree that CampusHelp stores these details and documents so that I can use them in my applications, as described in the <a href="/privacy" target="_blank">privacy note</a>. If I am under 18, my parent or guardian agrees too.</span></label>
+      {{/unless}}
       {{#each groups}}
+      <form class="section" action="/data/{{this.id}}" method="POST">
       <fieldset>
         <legend>{{this.title}}</legend>
         {{#each this.fields}}
-        <div><label for="{{this.name}}">{{this.label}}{{#unless this.required}} <small>(optional)</small>{{/unless}}</label>
+        <div data-field="{{this.name}}"{{#if this.saved}} data-saved{{/if}}>
+          {{#if this.parts}}
+          <span class="label" id="{{this.name}}-label">{{this.label}}</span>
+          <div class="date" role="group" aria-labelledby="{{this.name}}-label">{{#each this.parts}}<select name="{{this.name}}" aria-label="{{this.placeholder}}" required><option value="">{{this.placeholder}}</option>{{#each this.options}}<option value="{{this.value}}"{{#if this.selected}} selected{{/if}}>{{this.text}}</option>{{/each}}</select>{{/each}}</div>
+          {{else}}<label for="{{this.name}}">{{this.label}}</label>
           {{#if this.options}}
-          <select id="{{this.name}}" name="{{this.name}}"><option value="">Choose</option>{{#each this.options}}<option{{#if this.selected}} selected{{/if}}>{{this.option}}</option>{{/each}}</select>
+          <select id="{{this.name}}" name="{{this.name}}" required><option value="">Choose</option>{{#each this.options}}<option{{#if this.selected}} selected{{/if}}>{{this.text}}</option>{{/each}}</select>
           {{else}}
           <input type="{{this.type}}" id="{{this.name}}" name="{{this.name}}" value="{{this.value}}"{{#if this.step}} step="{{this.step}}"{{/if}}{{#if this.inputmode}} inputmode="{{this.inputmode}}"{{/if}}{{#if this.required}} required{{/if}}>
-          {{/if}}
+          {{/if}}{{/if}}
           {{#if this.hint}}<small>{{this.hint}}</small>{{/if}}</div>
         {{/each}}
       </fieldset>
+      <div><button type="submit" class="btn">Save {{this.title}}</button> <span class="msg" role="status"></span></div>
+      </form>
       {{/each}}
-      <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>I agree that CampusHelp stores these details so that I can use them in my applications, as described in the <a href="/privacy" target="_blank">privacy note</a>. If I am under 18, my parent or guardian agrees too.</span></label>
-      <div><button type="submit" class="btn">Save profile</button></div>
-    </form>
+    </div>
     <section id="documents"><h2>Documents</h2>
       {{#if canEncrypt}}
-      <p class="note">JPG, PNG or PDF, up to 1 MB each. A file is saved as soon as you choose it.</p>
+      <p class="note">All four are compulsory. JPG, PNG or PDF, up to 1 MB each. A file is saved as soon as you choose it.</p>
       {{#each documents}}
       <div class="doc"><label for="doc-{{this.kind}}">{{this.label}}</label><input type="file" id="doc-{{this.kind}}" data-kind="{{this.kind}}" accept="image/jpeg,image/png,application/pdf">
-        {{#if this.saved}}<span class="stamp">✓ Saved</span> <a href="/documents/{{this.kind}}">Download</a>
-        <form action="/documents/{{this.kind}}/delete" method="post"><button type="submit" class="copy">Remove</button></form>{{/if}}</div>
+        <span class="saved"{{#unless this.saved}} hidden{{/unless}}><span class="stamp">✓ Saved</span> <a href="/documents/{{this.kind}}">Download</a> <button type="button" class="copy remove" data-remove="{{this.kind}}">Remove</button></span></div>
       {{/each}}
       <p class="msg" id="documentStatus" role="status"></p>
       {{else}}<p class="note">Document storage is not switched on yet.</p>{{/if}}
-    </section></div>
+    </section>
+    <p><a class="btn alt" href="/extension">Go to workspace</a></p></div>
 </div>
   </main>
   <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
 </div>
 <script src="/js/main.js"></script>
 <script src="/js/documents.js"></script>
+<script src="/js/profile-save.js"></script>
 <script src="/js/anvi.js"></script>
 </body>
 </html>

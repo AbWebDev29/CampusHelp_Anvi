@@ -29,12 +29,13 @@
   // Profile page: one book rises for every fifth of the form.
   const profile = document.getElementById('profileForm');
   if (profile) {
-    const inputs = Array.from(profile.querySelectorAll('input:not([type=checkbox]), select'));
+    const fields = Array.from(profile.querySelectorAll('[data-field]'));
     const books = Array.from(document.getElementById('shelf').children);
+    const done = (field) => field.hasAttribute('data-saved') || Array.from(field.querySelectorAll('input, select')).every((el) => el.value.trim());
     const update = () => {
-      const filled = inputs.filter((input) => input.value.trim()).length;
-      document.getElementById('count').textContent = `${filled} of ${inputs.length} details filled`;
-      books.forEach((book, i) => book.classList.toggle('in-place', filled >= Math.ceil((i + 1) * inputs.length / books.length)));
+      const filled = fields.filter(done).length;
+      document.getElementById('count').textContent = `${filled} of ${fields.length} details filled`;
+      books.forEach((book, i) => book.classList.toggle('in-place', filled >= Math.ceil((i + 1) * fields.length / books.length)));
     };
     profile.addEventListener('input', update);
     window.addEventListener('pageshow', update);
