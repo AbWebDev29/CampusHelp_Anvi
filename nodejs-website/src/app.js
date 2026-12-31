@@ -5,6 +5,7 @@ const session = require('express-session');
 const routes = require('./routes');
 require('dotenv').config();
 const connectDB = require('./models/db.js');
+const { startScheduler } = require('./services/updater');
 
 // Connect to MongoDB
 connectDB();
@@ -18,7 +19,6 @@ app.set('trust proxy', 1);
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
 
 // Session configuration
 // Sessions live in memory, so a per-start secret loses nothing. Set SECRET_KEY if you add a persistent store or run several instances.
@@ -35,12 +35,14 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Routes
+// Routes, then static files (the routes serve /js/colleges.js with the latest ranking)
 app.use('/', routes);
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  startScheduler();
 });
 // Error handling middleware
 app.use((err, req, res, next) => {

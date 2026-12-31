@@ -87,7 +87,7 @@
 
     // One column per college, one row per fact.
     const facts = [
-      ['NIRF 2025 rank', (college) => external(college.nirf, college.rank)],
+      ['NIRF rank', (college) => `${external(college.nirf, college.rank)} (${college.rankYear || 2025})`],
       ['NIRF score', (college) => (college.score == null ? 'Not reported' : college.score.toFixed(2))],
       ['Location', (college) => escapeHtml(college.location)],
       ['Students', (college) => format(college.students)],

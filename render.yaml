@@ -15,5 +15,7 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      - key: ANTHROPIC_API_KEY # for the Anvi chatbot and admission dates; set in the dashboard
+        sync: false
       - key: MONGODB_URI # set in the Render dashboard, never here
         sync: false

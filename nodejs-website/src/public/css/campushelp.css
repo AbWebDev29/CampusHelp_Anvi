@@ -241,3 +241,21 @@ footer{background:var(--ink);color:var(--paper);padding:26px var(--gut);display:
 .tray{grid-template-columns:minmax(0,1fr)}.slots:has(p){height:96px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Anvi chat */
+.anvi{position:fixed;right:16px;bottom:16px;z-index:25}
+.split-view-active .anvi{right:calc(50vw + 16px)}
+.anvi-panel{display:flex;flex-direction:column;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100svh - 100px));background:var(--white);border:2px solid var(--ink);border-radius:6px;box-shadow:0 8px 0 var(--ink)}
+.anvi [hidden]{display:none}
+.anvi-panel header{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--ink);color:var(--paper)}
+.anvi-panel header span{flex:1;font-size:13px}
+.anvi-panel header button{min-height:44px;padding:0 12px;border:0;border-radius:3px;background:var(--red);color:#fff;font-size:15px}
+.anvi-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.anvi-log p{margin:0;padding:9px 12px;border-radius:8px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.anvi-bot{background:var(--blush);align-self:flex-start}
+.anvi-user{background:var(--ink);color:var(--paper);align-self:flex-end}
+.anvi-log a{display:block;margin-top:6px;font-size:13px}
+.anvi-panel form{display:flex;gap:8px;align-items:flex-end;padding:8px 10px}
+.anvi-panel textarea{min-height:50px;resize:none;font-size:15px}
+.anvi-note{margin:0;padding:0 10px 8px;font-size:12px;color:var(--soft)}
+@media(max-width:900px){.split-view-active .anvi{display:none}}
