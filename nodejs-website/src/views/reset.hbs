@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>New password · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Pages"><a href="/login">Welcome</a><a href="/extension">Workspace</a><a href="/compare-colleges">Compare colleges</a></nav></header>
+  <main>
+ <div class="band"><div class="in narrow">
+  <h1>Choose a new password</h1>
+  {{#if valid}}{{#if message}}<div class="alert" role="alert">{{message}}</div>{{/if}}
+  <form action="/reset/{{token}}" method="post"><div><label for="password">New password</label><input type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></div><div><button type="submit" class="btn">Change password</button></div></form>
+  {{else}}<p>That link has expired or was already used. <a href="/forgot">Ask for a new one</a>.</p>{{/if}}
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

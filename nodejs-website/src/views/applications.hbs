@@ -42,7 +42,7 @@
     <thead><tr><th scope="col">College</th><th scope="col">Application ID</th><th scope="col">Added</th><th scope="col">Links</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
     <tbody>
      {{#each applications}}
-     <tr><td data-l="College"><span class="stamp">✓ Applied</span> {{this.collegeName}}</td><td data-l="Application ID" class="num">{{this.applicationId}}</td><td data-l="Added">{{this.addedOn}}</td><td data-l="Links">{{#if this.college}}<a href="{{this.college.site}}" target="_blank" rel="noopener noreferrer">College website</a>{{/if}}</td>
+     <tr><td data-l="College"><span class="stamp">✓ Applied</span> {{this.collegeName}}</td><td data-l="Application ID" class="num">{{this.applicationId}}</td><td data-l="Added">{{this.addedOn}}</td><td data-l="Links">{{#if this.college}}<a href="/apply/{{this.college.id}}">Apply view</a> · <a href="{{this.college.site}}" target="_blank" rel="noopener noreferrer">College website</a>{{/if}}</td>
       <td data-l=""><form action="/applications/{{this._id}}/delete" method="post" onsubmit="return confirm('Remove this application from your list?')"><button type="submit" class="copy" aria-label="Remove {{this.collegeName}}">Remove</button></form></td></tr>
      {{/each}}
     </tbody>

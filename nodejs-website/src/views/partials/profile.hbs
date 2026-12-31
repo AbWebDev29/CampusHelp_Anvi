@@ -1,0 +1,13 @@
+<div class="groups">
+  {{#each groups}}
+  <div class="group">
+    <h4>{{this.title}}</h4>
+    <button type="button" class="copy copy-section">Copy this section</button>
+    <dl>
+      {{#each this.rows}}
+      <div class="f" data-label="{{this.label}}"{{#if this.private}} data-private{{/if}}><dt>{{this.label}}</dt><dd>{{this.shown}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.copy}}" aria-label="Copy {{this.label}}">Copy</button></div>
+      {{/each}}
+    </dl>
+  </div>
+  {{/each}}
+</div>

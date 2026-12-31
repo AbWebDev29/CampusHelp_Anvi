@@ -29,7 +29,7 @@
   // Profile page: one book rises for every fifth of the form.
   const profile = document.getElementById('profileForm');
   if (profile) {
-    const inputs = Array.from(profile.querySelectorAll('input'));
+    const inputs = Array.from(profile.querySelectorAll('input:not([type=checkbox]), select'));
     const books = Array.from(document.getElementById('shelf').children);
     const update = () => {
       const filled = inputs.filter((input) => input.value.trim()).length;

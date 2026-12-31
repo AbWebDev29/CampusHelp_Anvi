@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Account · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Pages"><a href="/login">Welcome</a><a href="/extension">Workspace</a><a href="/compare-colleges">Compare colleges</a></nav></header>
+  <main>
+ <div class="band"><div class="in narrow">
+  <h1>Your account</h1>
+  <p>{{user.name}} · {{user.email}}</p>
+  <h2>Delete account</h2>
+  <p>This removes your account, profile, documents and application list. It cannot be undone.</p>
+  {{#if message}}<div class="alert" role="alert">{{message}}</div>{{/if}}
+  <form action="/account/delete" method="post" onsubmit="return confirm(&quot;Delete your account and everything in it?&quot;)"><div><label for="password">Your password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div><div><button type="submit" class="btn">Delete my account</button></div></form>
+  <p><a href="/logout">Log out</a></p>
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

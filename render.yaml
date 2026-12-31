@@ -15,6 +15,12 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      - key: DATA_KEY # encrypts Aadhaar numbers and documents; never change it once set
+        generateValue: true
+      - key: BREVO_API_KEY # password reset email
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: ANTHROPIC_API_KEY # for the Anvi chatbot and admission dates; set in the dashboard
         sync: false
       - key: MONGODB_URI # set in the Render dashboard, never here

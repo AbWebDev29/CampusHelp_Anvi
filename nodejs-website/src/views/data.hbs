@@ -20,6 +20,7 @@
       <a href="/extension">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
       <a href="/applications">Applications</a>
+      <a href="/account">Account</a>
       <a href="/logout">Log out</a>
     </nav>
   </header>
@@ -27,40 +28,42 @@
 <div class="prof">
  <div class="shelfside"><div class="stick"><div><h1>Student profile</h1><p>Step 2 of 3. Fill it in once, then copy any detail from your workspace.</p><p class="count" id="count" role="status"></p></div>
   <div class="shelf" id="shelf" aria-hidden="true"><img src="/img/s1.webp" alt="" style="--h:77%"><img src="/img/s2.webp" alt="" style="--h:70%"><img src="/img/s3.webp" alt="" style="--h:100%"><img src="/img/s4.webp" alt="" style="--h:87%"><img src="/img/s5.webp" alt="" style="--h:71%"></div></div></div>
- <form class="fields" id="profileForm" action="/data" method="POST">
+ <div class="fields"><form id="profileForm" action="/data" method="POST">
       {{#if error}}<div class="alert" role="alert" style="margin-bottom:24px">{{error}}</div>{{/if}}
+      {{#each groups}}
       <fieldset>
-        <legend>Student</legend>
-        <div><label for="name">Name</label><input type="text" id="name" name="name" required></div>
-        <div><label for="age">Age</label><input type="number" id="age" name="age" required></div>
-        <div><label for="mobileNumber">Mobile number</label><input type="text" id="mobileNumber" name="mobileNumber" required></div>
-        <div><label for="emailId">Email ID</label><input type="email" id="emailId" name="emailId" required></div>
-        <div><label for="adharNumber">Aadhar number</label><input type="text" id="adharNumber" name="adharNumber" required></div>
-        <div><label for="address">Address</label><input type="text" id="address" name="address" required></div>
+        <legend>{{this.title}}</legend>
+        {{#each this.fields}}
+        <div><label for="{{this.name}}">{{this.label}}{{#unless this.required}} <small>(optional)</small>{{/unless}}</label>
+          {{#if this.options}}
+          <select id="{{this.name}}" name="{{this.name}}"><option value="">Choose</option>{{#each this.options}}<option{{#if this.selected}} selected{{/if}}>{{this.option}}</option>{{/each}}</select>
+          {{else}}
+          <input type="{{this.type}}" id="{{this.name}}" name="{{this.name}}" value="{{this.value}}"{{#if this.step}} step="{{this.step}}"{{/if}}{{#if this.inputmode}} inputmode="{{this.inputmode}}"{{/if}}{{#if this.required}} required{{/if}}>
+          {{/if}}
+          {{#if this.hint}}<small>{{this.hint}}</small>{{/if}}</div>
+        {{/each}}
       </fieldset>
-      <fieldset>
-        <legend>Parents</legend>
-        <div><label for="fathersName">Father's name</label><input type="text" id="fathersName" name="fathersName" required></div>
-        <div><label for="mothersName">Mother's name</label><input type="text" id="mothersName" name="mothersName" required></div>
-        <div><label for="fatherMobileNumber">Father mobile number</label><input type="text" id="fatherMobileNumber" name="fatherMobileNumber" required></div>
-        <div><label for="motherMobileNumber">Mother mobile number</label><input type="text" id="motherMobileNumber" name="motherMobileNumber" required></div>
-        <div><label for="fatherEmail">Father email</label><input type="email" id="fatherEmail" name="fatherEmail" required></div>
-        <div><label for="motherEmail">Mother email</label><input type="email" id="motherEmail" name="motherEmail" required></div>
-      </fieldset>
-      <fieldset>
-        <legend>Academics</legend>
-        <div><label for="boardOfEducation">Board of education</label><input type="text" id="boardOfEducation" name="boardOfEducation" required></div>
-        <div><label for="subjects">Subjects (comma separated)</label><input type="text" id="subjects" name="subjects" required></div>
-        <div><label for="seniorSecondaryPercentage">Senior secondary %</label><input type="number" step="0.01" id="seniorSecondaryPercentage" name="seniorSecondaryPercentage" required></div>
-        <div><label for="secondaryPercentage">Secondary %</label><input type="number" step="0.01" id="secondaryPercentage" name="secondaryPercentage" required></div>
-      </fieldset>
+      {{/each}}
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>I agree that CampusHelp stores these details so that I can use them in my applications, as described in the <a href="/privacy" target="_blank">privacy note</a>. If I am under 18, my parent or guardian agrees too.</span></label>
       <div><button type="submit" class="btn">Save profile</button></div>
     </form>
+    <section id="documents"><h2>Documents</h2>
+      {{#if canEncrypt}}
+      <p class="note">JPG, PNG or PDF, up to 1 MB each. A file is saved as soon as you choose it.</p>
+      {{#each documents}}
+      <div class="doc"><label for="doc-{{this.kind}}">{{this.label}}</label><input type="file" id="doc-{{this.kind}}" data-kind="{{this.kind}}" accept="image/jpeg,image/png,application/pdf">
+        {{#if this.saved}}<span class="stamp">✓ Saved</span> <a href="/documents/{{this.kind}}">Download</a>
+        <form action="/documents/{{this.kind}}/delete" method="post"><button type="submit" class="copy">Remove</button></form>{{/if}}</div>
+      {{/each}}
+      <p class="msg" id="documentStatus" role="status"></p>
+      {{else}}<p class="note">Document storage is not switched on yet.</p>{{/if}}
+    </section></div>
 </div>
   </main>
   <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
 </div>
 <script src="/js/main.js"></script>
+<script src="/js/documents.js"></script>
 <script src="/js/anvi.js"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
   const has = (college) => Object.prototype.hasOwnProperty.call(applied, college.id);
   const application = (college) => (has(college)
     ? `<div><span class="stamp">✓ Applied</span><small>ID ${escapeHtml(applied[college.id])}</small></div>`
-    : `<a href="/applications?college=${college.id}">Mark as applied</a>`);
+    : `<a href="/apply/${college.id}">Apply</a> · <a href="/applications?college=${college.id}">Mark as applied</a>`);
 
   function renderDirectory() {
     const rows = colleges.map((college) => `<tr data-id="${college.id}">

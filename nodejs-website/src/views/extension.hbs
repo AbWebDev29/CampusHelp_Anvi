@@ -20,6 +20,7 @@
       <a href="/extension" aria-current="page">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
       <a href="/applications">Applications</a>
+      <a href="/account">Account</a>
       <a href="/logout">Log out</a>
     </nav>
   </header>
@@ -27,38 +28,11 @@
 <div class="work dark"><div class="play"><img src="/img/uke.webp" alt="A relaxed student playing the ukulele"><svg class="note-up" viewBox="0 0 44 48"><path d="M10 0H44V36A9 9 0 1 1 36 27V10H18V33A9 9 0 1 1 10 24Z"/></svg></div>
   <div class="lead"><h1>Welcome, {{user.name}}</h1><p>Press Copy next to any saved detail and paste it into an application form.</p><div class="row user-info"><a class="btn" href="/data">Edit profile</a><a class="btn alt" href="/applications">Track applications</a><a class="btn alt" href="/logout">Log out</a></div></div></div>
  <div class="band"><div class="in"><h2>Your stored information</h2>
-      {{#if error}}<div class="alert" role="alert" style="margin-top:24px">{{error}}</div>{{/if}}
-      {{#if dataEntries}}
-        {{#each dataEntries}}
-        <article class="entry">
-          <h3>{{this.name}}</h3>
-          <div class="groups">
-            <div><h4>Student</h4><dl>
-              <div class="f entry-field"><dt>Name</dt><dd>{{this.name}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.name}}" aria-label="Copy name">Copy</button></div>
-              <div class="f entry-field"><dt>Age</dt><dd>{{this.age}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.age}}" aria-label="Copy age">Copy</button></div>
-              <div class="f entry-field"><dt>Mobile number</dt><dd>{{this.mobileNumber}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.mobileNumber}}" aria-label="Copy mobile number">Copy</button></div>
-              <div class="f entry-field"><dt>Email ID</dt><dd>{{this.emailId}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.emailId}}" aria-label="Copy email ID">Copy</button></div>
-              <div class="f entry-field"><dt>Aadhar number</dt><dd>{{this.adharNumber}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.adharNumber}}" aria-label="Copy aadhar number">Copy</button></div>
-              <div class="f entry-field"><dt>Address</dt><dd>{{this.address}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.address}}" aria-label="Copy address">Copy</button></div>
-            </dl></div>
-            <div><h4>Parents</h4><dl>
-              <div class="f entry-field"><dt>Father's name</dt><dd>{{this.fathersName}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.fathersName}}" aria-label="Copy father's name">Copy</button></div>
-              <div class="f entry-field"><dt>Mother's name</dt><dd>{{this.mothersName}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.mothersName}}" aria-label="Copy mother's name">Copy</button></div>
-              <div class="f entry-field"><dt>Father mobile number</dt><dd>{{this.fatherMobileNumber}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.fatherMobileNumber}}" aria-label="Copy father mobile number">Copy</button></div>
-              <div class="f entry-field"><dt>Mother mobile number</dt><dd>{{this.motherMobileNumber}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.motherMobileNumber}}" aria-label="Copy mother mobile number">Copy</button></div>
-              <div class="f entry-field"><dt>Father email</dt><dd>{{this.fatherEmail}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.fatherEmail}}" aria-label="Copy father email">Copy</button></div>
-              <div class="f entry-field"><dt>Mother email</dt><dd>{{this.motherEmail}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.motherEmail}}" aria-label="Copy mother email">Copy</button></div>
-            </dl></div>
-            <div><h4>Academics</h4><dl>
-              <div class="f entry-field"><dt>Board of education</dt><dd>{{this.boardOfEducation}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.boardOfEducation}}" aria-label="Copy board of education">Copy</button></div>
-              <div class="f entry-field"><dt>Subjects</dt><dd class="subject-chips">{{#each this.subjects}}<span>{{this}}</span>{{/each}}</dd><button type="button" class="copy copy-field-button" data-copy-kind="subjects" aria-label="Copy subjects">Copy</button></div>
-              <div class="f entry-field"><dt>Senior secondary</dt><dd>{{this.seniorSecondaryPercentage}}%</dd><button type="button" class="copy copy-field-button" data-copy="{{this.seniorSecondaryPercentage}}%" aria-label="Copy senior secondary percentage">Copy</button></div>
-              <div class="f entry-field"><dt>Secondary</dt><dd>{{this.secondaryPercentage}}%</dd><button type="button" class="copy copy-field-button" data-copy="{{this.secondaryPercentage}}%" aria-label="Copy secondary percentage">Copy</button></div>
-              <div class="f entry-field"><dt>Created</dt><dd>{{this.createdAt}}</dd><button type="button" class="copy copy-field-button" data-copy="{{this.createdAt}}" aria-label="Copy creation date">Copy</button></div>
-            </dl></div>
-          </div>
-        </article>
-        {{/each}}
+      {{#if aadhaarUnsaved}}<div class="alert" role="alert" style="margin-top:24px">Your other details were saved. The Aadhaar number was not, because secure storage is not switched on yet.</div>{{/if}}
+      {{#if groups}}
+        {{> profile}}
+        {{#if documents}}<h3 style="margin-top:36px">Documents</h3><div class="row">{{#each documents}}<a class="btn alt" href="/documents/{{this.kind}}">Download {{this.label}}</a>{{/each}}</div>{{/if}}
+        <p class="note" style="margin-top:24px">To fill a form in one click, install the CampusHelp browser extension (see its README in the project). <a href="/account">Manage your account</a></p>
       {{else}}
         <div class="empty">
           <p>No entries found.</p>
@@ -76,56 +50,11 @@
         </tbody>
       </table><p class="note">This is a selected list of major institutions, not a complete directory of every private engineering college in India. Future cycle dates are announced by each institution and exam authority.</p></div></div>
   </main>
-  <footer class="dark"><span>CampusHelp. Your college journey, organized</span></footer>
+  <footer class="dark"><span>CampusHelp. Your college journey, organized · <a href="/privacy">Privacy</a></span></footer>
 </div>
 <script src="/js/main.js"></script>
 <script src="/js/split-view.js"></script>
-<script>
-    document.addEventListener('click', async (event) => {
-      const button = event.target.closest('.copy-field-button');
-      if (!button) return;
-
-      const value = button.dataset.copyKind === 'subjects'
-        ? Array.from(button.closest('.entry-field').querySelectorAll('.subject-chips span'))
-            .map((subject) => subject.textContent.trim()).join(', ')
-        : button.dataset.copy || '';
-      const originalLabel = button.textContent;
-      const originalAriaLabel = button.getAttribute('aria-label');
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(value);
-        } else {
-          const temporaryInput = document.createElement('textarea');
-          temporaryInput.value = value;
-          temporaryInput.setAttribute('readonly', '');
-          temporaryInput.style.position = 'fixed';
-          temporaryInput.style.opacity = '0';
-          document.body.appendChild(temporaryInput);
-          temporaryInput.select();
-          const copied = document.execCommand('copy');
-          temporaryInput.remove();
-          if (!copied) throw new Error('Clipboard copy failed');
-        }
-        button.textContent = 'Copied';
-        button.setAttribute('aria-label', 'Copied to clipboard');
-        button.classList.add('ok');
-        const note = document.querySelector('.note-up');
-        note.classList.remove('fly');
-        note.getBoundingClientRect();
-        note.classList.add('fly');
-      } catch (error) {
-        button.textContent = 'Retry';
-        button.setAttribute('aria-label', 'Copy failed. Retry');
-      }
-      button.disabled = true;
-      window.setTimeout(() => {
-        button.textContent = originalLabel;
-        button.classList.remove('ok');
-        button.disabled = false;
-        button.setAttribute('aria-label', originalAriaLabel);
-      }, 1400);
-    });
-  </script>
+<script src="/js/copy.js"></script>
 <script src="/js/anvi.js"></script>
 </body>
 </html>

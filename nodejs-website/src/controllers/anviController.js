@@ -1,5 +1,6 @@
 const Application = require('../models/application');
 const { ask, cleanHistory } = require('../services/anvi');
+const { currentUser } = require('../security/session');
 const { getClient } = require('../services/claude');
 const { getColleges, getAdmissions } = require('../services/collegeStore');
 
@@ -20,7 +21,7 @@ function allow(userId, now = Date.now()) {
 }
 
 async function chat(req, res) {
-  if (!req.session.user) return res.status(401).json({ error: 'Log in to chat with Anvi.' });
+  if (!(await currentUser(req).catch(() => null))) return res.status(401).json({ error: 'Log in to chat with Anvi.' });
   if (!getClient()) return res.status(503).json({ error: 'Anvi is not switched on yet. Please try again later.' });
   const history = cleanHistory(req.body && req.body.history);
   if (!history) return res.status(400).json({ error: `Type a question of up to 2000 characters.` });

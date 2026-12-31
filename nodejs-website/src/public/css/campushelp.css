@@ -259,3 +259,14 @@ footer{background:var(--ink);color:var(--paper);padding:26px var(--gut);display:
 .anvi-panel textarea{min-height:50px;resize:none;font-size:15px}
 .anvi-note{margin:0;padding:0 10px 8px;font-size:12px;color:var(--soft)}
 @media(max-width:900px){.split-view-active .anvi{display:none}}
+
+/* profile additions */
+select{width:100%;min-height:50px;padding:11px 13px;font:500 17px/1.4 var(--body);color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:3px}
+.consent{display:flex;gap:12px;align-items:flex-start;font-weight:500}.consent input{flex:none}
+.doc{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-bottom:3px dotted var(--pink)}.doc label{flex:1 0 100%}.doc input{max-width:320px;border:0;background:transparent;padding:0}
+.doc form{display:inline}.doc .copy{grid-row:auto;grid-column:auto}
+#documents{margin-top:56px}
+.group .copy-section{margin-top:10px}
+.f dd{overflow-wrap:anywhere}
+.narrow{max-width:560px;display:grid;gap:18px}
+footer a{color:inherit}

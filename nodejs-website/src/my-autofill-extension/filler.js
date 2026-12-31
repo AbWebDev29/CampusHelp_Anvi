@@ -1,0 +1,97 @@
+// Matches a form's fields to profile details by their labels and fills the empty ones.
+// It never touches passwords, files, hidden fields, consent boxes or the submit button.
+(function (root) {
+  'use strict';
+
+  // First match wins, so the parent and school rules come before the plain ones.
+  const RULES = [
+    ['fatherEmail', /father.*(e ?mail)/],
+    ['motherEmail', /mother.*(e ?mail)/],
+    ['fatherMobileNumber', /father.*(mobile|phone|contact)/],
+    ['motherMobileNumber', /mother.*(mobile|phone|contact)/],
+    ['fathersName', /^(?!.*(occupation|income|qualification|designation)).*father.*name|^father s?$/],
+    ['mothersName', /^(?!.*(occupation|income|qualification|designation)).*mother.*name|^mother s?$/],
+    [null, /father|mother|parent|guardian/],
+    ['year12', /(12|xii|senior secondary|intermediate|hsc).*(year)|year.*(passing|pass).*(12|xii)/],
+    ['year10', /(10|\bx\b|matric|ssc|secondary).*(year)|year.*(passing|pass).*(10|\bx\b)/],
+    ['school12', /(12|xii|senior secondary|intermediate|hsc).*(school|college|institut)|(school|institut).*(12|xii)/],
+    ['school10', /(10|\bx\b|matric|ssc).*(school|institut)|(school|institut).*(10|\bx\b)/],
+    ['seniorSecondaryPercentage', /(12|xii|senior secondary|intermediate|hsc).*(percent|marks|%)/],
+    ['secondaryPercentage', /(10|\bx\b|matric|ssc|\bsecondary).*(percent|marks|%)/],
+    ['jeeMainPercentile', /jee.*percentile/],
+    ['jeeMainRank', /jee.*rank/],
+    ['boardOfEducation', /\bboard\b/],
+    ['adharNumber', /aa?dh?a?ar/],
+    ['emailId', /e ?mail/],
+    ['mobileNumber', /mobile|phone|contact (no|number)/],
+    ['dateOfBirth', /date of birth|\bdob\b|birth ?date|\bbday\b/],
+    ['gender', /gender|\bsex\b/],
+    ['category', /^(social |caste |reservation |student )?category( |$)|\bcaste\b/],
+    ['pincode', /pin ?code|postal|zip/],
+    ['state', /\bstate\b|address level1/],
+    ['address', /address/],
+    ['age', /(^| )age( |$)/],
+    [null, /user ?name|school|college|exam|bank|nominee|emergency/],
+    ['name', /(^| )(full |student |candidate |applicant )?s? ?name( |$)|name of (the )?(student|candidate|applicant)/]
+  ];
+
+  const normalise = (text) => String(text || '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim();
+
+  // Each description of the field is tried on its own, most trustworthy first.
+  function keyFor(descriptions) {
+    for (const description of descriptions.map(normalise).filter(Boolean)) {
+      const rule = RULES.find(([, pattern]) => pattern.test(description));
+      if (rule) return rule[0];
+    }
+    return null;
+  }
+
+  const describe = (element) => [
+    Array.from(element.labels || []).map((label) => label.textContent).join(' '),
+    element.getAttribute('aria-label'),
+    element.getAttribute('placeholder'),
+    element.getAttribute('autocomplete'),
+    element.getAttribute('name'),
+    element.id
+  ];
+
+  const same = (a, b) => normalise(a) === normalise(b);
+
+  function set(element, value) {
+    if (element.tagName === 'SELECT') {
+      const option = Array.from(element.options).find((item) => same(item.textContent, value) || same(item.value, value));
+      if (!option || element.selectedIndex > 0) return false;
+      element.value = option.value;
+    } else if (element.type === 'radio') {
+      const label = Array.from(element.labels || []).map((item) => item.textContent).join(' ');
+      if (element.checked || !(same(label, value) || same(element.value, value))) return false;
+      element.checked = true;
+    } else {
+      if (element.value || element.disabled || element.readOnly) return false;
+      element.value = value;
+      if (!element.value) return false; // the field refused the format
+    }
+    ['input', 'change'].forEach((type) => element.dispatchEvent(new Event(type, { bubbles: true })));
+    element.style.outline = '3px solid #1b7f3b';
+    return true;
+  }
+
+  function fill(profile, doc = root.document) {
+    let filled = 0;
+    doc.querySelectorAll('input, select, textarea').forEach((element) => {
+      if (['password', 'file', 'hidden', 'submit', 'button', 'checkbox', 'search'].includes(element.type) || !element.getClientRects().length) return;
+      // A radio button's own label says "Female", so the question is in its name or its group's legend.
+      const legend = element.type === 'radio' && element.closest('fieldset') && element.closest('fieldset').querySelector('legend');
+      const key = keyFor(element.type === 'radio' ? [legend && legend.textContent, element.name] : describe(element));
+      if (key && profile[key] && set(element, profile[key])) filled += 1;
+    });
+    return filled;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = { keyFor };
+  else root.campusHelpFill = (profile) => fill(profile);
+})(typeof window === 'undefined' ? globalThis : window);

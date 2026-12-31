@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Apply to {{college.short}} · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> nav}}
+  <main>
+ <div class="band"><div class="in">
+  <h1>Apply to {{college.short}}</h1>
+  <p>Open the college's page. It appears on the right (or in its own window or tab), and your details stay here to copy.</p>
+  <div class="row">
+   {{#if admissionsUrl}}<a class="btn" href="{{admissionsUrl}}" target="_blank" rel="noopener noreferrer">{{admissionsText}}</a>{{/if}}
+   <a class="btn alt" href="{{college.site}}" target="_blank" rel="noopener noreferrer">{{college.short}} website</a>
+  </div>
+  {{#if documents}}<div class="row" style="margin-top:20px">{{#each documents}}<a class="btn alt" href="/documents/{{this.kind}}">Download {{this.label}}</a>{{/each}}</div>{{/if}}
+  {{#if groups}}{{> profile}}{{else}}<div class="empty"><p>You have not saved your details yet.</p><a class="btn" href="/data">Add your details</a></div>{{/if}}
+  <h2 style="margin-top:48px">Done applying?</h2>
+  {{#if application}}<p><span class="stamp">✓ Applied</span> Application ID {{application.applicationId}}</p>{{/if}}
+  <form action="/applications" method="post" style="max-width:420px">
+   <input type="hidden" name="college" value="{{college.name}}">
+   <div><label for="apply-id">Application ID</label><input id="apply-id" name="applicationId" maxlength="60" autocomplete="off" required></div>
+   <div><button type="submit" class="btn">Mark as applied</button></div>
+  </form>
+ </div></div>
+  </main>
+{{> foot}}<script src="/js/split-view.js"></script>
+<script src="/js/copy.js"></script>
+<script src="/js/anvi.js"></script>
+</body>
+</html>

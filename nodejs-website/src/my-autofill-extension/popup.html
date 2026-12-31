@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CampusHelp Autofill</title>
+  <style>
+    body { width: 300px; margin: 0; padding: 14px; font: 14px/1.45 system-ui, sans-serif; color: #34100f; background: #fff7ec; }
+    button { width: 100%; min-height: 40px; margin: 10px 0; border: 0; border-radius: 3px; background: #c62a26; color: #fff; font-weight: 700; cursor: pointer; }
+    label { display: block; margin-top: 8px; }
+    select { width: 100%; min-height: 32px; }
+  </style>
+</head>
+<body>
+  <strong>CampusHelp Autofill</strong>
+  <p>Open an application form, check the address is the college’s own, then fill it. Log in to CampusHelp in this browser first.</p>
+  <label for="site">CampusHelp site</label>
+  <select id="site"><option value="https://campushelp-anvi.onrender.com">campushelp-anvi.onrender.com</option><option value="http://localhost:3000">localhost:3000 (development)</option></select>
+  <label><input type="checkbox" id="aadhaar"> Also fill my Aadhaar number</label>
+  <button type="button" id="fill">Fill this page</button>
+  <p id="status" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

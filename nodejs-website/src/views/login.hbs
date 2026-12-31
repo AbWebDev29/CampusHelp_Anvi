@@ -51,6 +51,7 @@
  <div class="login" id="login"><div class="box" id="admissions"><h2>Log in</h2>
   {{#if message}}<div class="alert" role="alert">{{message}}</div>{{/if}}
   <form action="/login" method="post"><div><label for="login-email">Email</label><input type="email" id="login-email" name="email" autocomplete="email" required></div><div><label for="login-password">Password</label><input type="password" id="login-password" name="password" autocomplete="current-password" required></div><div><button type="submit" class="btn">Log in</button></div></form>
+  <p><a href="/forgot">Forgot your password?</a></p>
   <p>Don't have an account? <a href="/signup"><strong>Sign up</strong></a></p></div>
   <img src="/img/straw.webp" alt="A student drinking through a long straw at a pink table"></div>
  <div class="band contact dark"><div class="in"><div class="lead"><h2>Contact us</h2><p>Have questions or need personalized guidance? Reach out, we are here to help.</p><img class="float" src="/img/flamingo.webp" alt="A swimmer relaxing on a flamingo float"></div>

@@ -2,6 +2,10 @@ const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
 const session = require('express-session');
+const MongoStore = require('connect-mongo');
+const mongoose = require('mongoose');
+const hbs = require('hbs');
+const fs = require('fs');
 const routes = require('./routes');
 require('dotenv').config();
 const connectDB = require('./models/db.js');
@@ -21,17 +25,27 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Session configuration
-// Sessions live in memory, so a per-start secret loses nothing. Set SECRET_KEY if you add a persistent store or run several instances.
+// Sessions are kept in MongoDB so a restart does not sign students out. That needs a fixed SECRET_KEY.
+const store = process.env.SESSION_STORE === 'memory' ? undefined : MongoStore.create({
+  clientPromise: mongoose.connection.asPromise().then((connection) => connection.getClient()),
+  ttl: 3600
+});
 app.use(session({
+  store,
   secret: process.env.SECRET_KEY || crypto.randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 3600000, sameSite: 'lax', secure: 'auto' } // 1 hour; secure over HTTPS
+  rolling: true, // the hour counts from the last page opened
+  cookie: { maxAge: 3600000, sameSite: 'lax', secure: 'auto' } // secure over HTTPS
 }));
+if (!process.env.DATA_KEY) console.warn('DATA_KEY is not set: Aadhaar numbers and documents will not be saved');
 
 // View engine setup
 app.set('view engine', 'hbs');
 app.set('views', path.join(__dirname, 'views'));
+for (const file of fs.readdirSync(path.join(__dirname, 'views/partials'))) {
+  hbs.registerPartial(path.parse(file).name, fs.readFileSync(path.join(__dirname, 'views/partials', file), 'utf8'));
+}
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 

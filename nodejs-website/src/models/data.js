@@ -20,11 +20,24 @@ const dataSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  // Encrypted when saved (see security/crypto.js)
   adharNumber: {
     type: String,
-    required: true,
     trim: true
   },
+  dateOfBirth: String,
+  gender: String,
+  category: String,
+  state: String,
+  pincode: String,
+  school10: String,
+  year10: Number,
+  school12: String,
+  year12: Number,
+  jeeMainPercentile: Number,
+  jeeMainRank: Number,
+  otherExams: String,
+  consentAt: Date,
   address: {
     type: String,
     required: true,

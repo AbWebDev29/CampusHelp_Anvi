@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Forgot password · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Pages"><a href="/login">Welcome</a><a href="/extension">Workspace</a><a href="/compare-colleges">Compare colleges</a></nav></header>
+  <main>
+ <div class="band"><div class="in narrow">
+  <h1>Forgot your password?</h1>
+  {{#if sent}}<p role="status">If that email has an account, a link to set a new password is on its way. It works for 30 minutes.</p>
+  {{else}}{{#if ready}}<form action="/forgot" method="post"><div><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required></div><div><button type="submit" class="btn">Email me a link</button></div></form>
+  {{else}}<p>Password reset by email is not switched on yet.</p>{{/if}}{{/if}}
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>
