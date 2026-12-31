@@ -41,18 +41,10 @@
         </div>
       {{/if}}
       </div></div>
- <div class="cmp" id="compare">
- <div class="band"><div class="in"><h2>Private colleges</h2><p>Applied to {{appliedCount}} of {{privateCount}}. A college counts as applied once you record its application ID. Tick up to four to compare them.</p></div></div>
+ <div class="cmp" id="admissions">
+ <div class="band"><div class="in"><h2>Private colleges</h2><p>Applied to {{appliedCount}} of {{privateCount}}. A college counts as applied once you record its application ID. Tick up to four to compare them. Each date belongs to the admission cycle shown with the college and can change by campus, programme and counselling round, so check the official page. Future dates are announced by each institution.</p></div></div>
  {{> compare only="private"}}
  </div>
- <div class="band guide" id="admissions"><div class="in"><h2>Private engineering colleges, B.Tech admissions</h2><p style="margin-top:16px">Each row shows the admission cycle it belongs to. Dates can change by campus, programme and counselling round. Check the official page for the latest notice.</p><table class="stack">
-        <thead><tr><th scope="col">College / campus</th><th scope="col">Entrance route</th><th scope="col">Application window</th><th scope="col">Exam window</th><th scope="col">Result / status</th><th scope="col">Official link</th></tr></thead>
-        <tbody>
-          {{#each admissions}}
-          <tr><td data-l="College / campus">{{this.college}}</td><td data-l="Entrance route">{{this.route}}</td><td data-l="Application window">{{this.applicationWindow}}</td><td data-l="Exam window">{{this.examWindow}}</td><td data-l="Result / status">{{this.status}}</td><td data-l="Official link"><a href="{{this.url}}" target="_blank" rel="noopener noreferrer">{{this.linkText}}</a><br><small>{{this.cycle}} cycle{{#if this.checked}} · checked {{this.checked}}{{/if}}</small></td></tr>
-          {{/each}}
-        </tbody>
-      </table><p class="note">This is a selected list of major institutions, not a complete directory of every private engineering college in India. Future cycle dates are announced by each institution and exam authority.</p></div></div>
   </main>
   <footer class="dark"><span>CampusHelp. Your college journey, organized · <a href="/privacy">Privacy</a></span></footer>
 </div>

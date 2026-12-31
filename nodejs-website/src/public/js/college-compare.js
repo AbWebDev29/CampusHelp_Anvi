@@ -17,6 +17,8 @@
   const searchStatus = document.getElementById('searchStatus');
   const applied = JSON.parse(directory.dataset.applied || '{}');
   const selected = new Set();
+  // Present in the workspace only: dates and entrance route, by college id.
+  const dates = JSON.parse(directory.dataset.admissions || 'null');
   const format = (value) => (value == null ? 'Not reported' : new Intl.NumberFormat('en-IN').format(value));
   const external = (href, text) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
 
@@ -24,21 +26,30 @@
   const has = (college) => Object.prototype.hasOwnProperty.call(applied, college.id);
   const application = (college) => (has(college)
     ? `<div><span class="stamp">✓ Applied</span><small>ID ${escapeHtml(applied[college.id])}</small></div>`
-    : `${privateOnly ? '<div><small>Not applied</small></div>' : ''}<a href="/apply/${college.id}">Apply</a> · <a href="/applications?college=${college.id}">Mark as applied</a>`);
+    : `<div>${privateOnly ? '<small>Not applied</small>' : ''}<a href="/apply/${college.id}">Apply</a> · <a href="/applications?college=${college.id}">Mark as applied</a></div>`);
+
+  const DATE_COLUMNS = [['Entrance route', 'route'], ['Application window', 'applicationWindow'], ['Exam window', 'examWindow'], ['Result / status', 'status']];
+  const detail = (college, key) => (dates[college.id] ? escapeHtml(dates[college.id][key] || '') : 'Not listed');
+
+  function official(college) {
+    const row = dates[college.id];
+    if (!row) return `<small>${external(college.site, 'Official website')}</small>`;
+    const checked = row.checked ? ` · checked ${escapeHtml(row.checked)}` : '';
+    return `<small>${external(row.url, row.linkText)} · ${escapeHtml(row.cycle)} cycle${checked}</small>`;
+  }
 
   function renderDirectory() {
+    const columns = dates
+      ? [...DATE_COLUMNS.map(([label, key]) => [label, (college) => detail(college, key)]), ['NIRF rank', (college) => external(college.nirf, college.rank)]]
+      : [['Students', (college) => format(college.students)], ['Placements', (college) => format(college.placements)], ['NIRF rank', (college) => external(college.nirf, college.rank)]];
+    columns.push(['Application', application]);
     const rows = colleges.map((college) => `<tr data-id="${college.id}">
         <td><input type="checkbox" id="college-${college.id}" value="${college.id}"></td>
-        <td><label for="college-${college.id}">${escapeHtml(college.name)}<small>${escapeHtml(college.location)}</small></label></td>
-        <td data-l="Students" class="num">${format(college.students)}</td>
-        <td data-l="Placements" class="num">${format(college.placements)}</td>
-        <td data-l="NIRF rank" class="num">${external(college.nirf, college.rank)}</td>
-        <td data-l="Application">${application(college)}</td>
+        <td><label for="college-${college.id}">${escapeHtml(college.name)}<small>${escapeHtml(college.location)}</small></label>${dates ? official(college) : ''}</td>
+        ${columns.map(([label, cell]) => `<td data-l="${label}">${cell(college)}</td>`).join('')}
       </tr>`).join('');
-    directory.innerHTML = `<table class="stack"><thead><tr>
-        <th scope="col">Pick</th><th scope="col">College</th><th scope="col">Students</th>
-        <th scope="col">Placements</th><th scope="col">NIRF rank</th><th scope="col">Application</th>
-      </tr></thead><tbody>${rows}</tbody></table>`;
+    const heads = ['Pick', dates ? 'College / campus' : 'College', ...columns.map(([label]) => label)];
+    directory.innerHTML = `<table class="stack"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   // Each selected college drops one of four books on the pile.
@@ -98,6 +109,7 @@
       ['Median salary, per year', (college) => rupees(college.salary)],
       ['Website', (college) => external(college.site, 'Official website')],
       ['Admissions', (college) => (college.admissions ? external(...college.admissions) : 'See the official website')],
+      ...(dates ? DATE_COLUMNS.map(([label, key]) => [label, (college) => detail(college, key)]) : []),
       ['Your application', application]
     ];
     const head = chosen.map((college) => `<th scope="col">${escapeHtml(college.name)}</th>`).join('');

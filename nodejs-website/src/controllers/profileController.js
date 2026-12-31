@@ -100,7 +100,8 @@ async function workspace(req, res, next) {
       groups: profile && toGroups(profile),
       documents: documents.filter((doc) => doc.saved),
       missing: documents.filter((doc) => !doc.saved).map((doc) => doc.label).join(', '),
-      admissions: admissions.map((row) => ({ ...row, checked: row.checkedOn && dateIn(row.checkedOn) })),
+      // Keyed by college id for the workspace table
+      admissions: JSON.stringify(Object.fromEntries(admissions.map((row) => [row.id === 'chandigarh' ? 'cu' : row.id, { ...row, checked: row.checkedOn && dateIn(row.checkedOn) }]))),
       aadhaarUnsaved: req.query.aadhaar === 'unsaved'
     });
   } catch (err) { next(err); }

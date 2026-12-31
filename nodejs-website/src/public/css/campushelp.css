@@ -273,3 +273,6 @@ footer a{color:inherit}
 .section{margin-bottom:48px}.section fieldset{margin-bottom:20px}
 .date{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.3fr);gap:6px}.date select{padding-left:8px;padding-right:2px}.label{display:block}
 #profileForm>.note,#profileForm>.consent{margin-bottom:28px}
+.pick.wide{grid-template-columns:minmax(0,1fr)}.wide .tray{position:static;grid-template-columns:auto minmax(0,1fr);align-items:end}.wide .slots{width:270px}.wide .slots:has(p){height:96px}
+.wide #collegeDirectory table{font-size:15px}.wide #collegeDirectory td,.wide #collegeDirectory th{padding-left:6px;padding-right:6px;vertical-align:top}
+@media (max-width:640px){.wide .tray{grid-template-columns:minmax(0,1fr)}}

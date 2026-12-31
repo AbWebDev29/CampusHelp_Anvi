@@ -1,4 +1,4 @@
- <div class="band"><div class="in pick">
+ <div class="band"><div class="in pick{{#if admissions}} wide{{/if}}">
    <div class="tray">
     <div class="slots" id="collegePile" aria-hidden="true"><p>Tick a college and its book lands here.</p></div>
     <div style="display:grid;gap:14px"><strong id="selectionCount" aria-live="polite">0 / 4 selected</strong>
@@ -8,7 +8,7 @@
    <div>
     <div class="find"><label for="collegeSearch">Find a college</label><input type="search" id="collegeSearch" placeholder="Name, city or state" autocomplete="off"></div>
     <p class="note" id="searchStatus" role="status"></p>
-    <div id="collegeDirectory" data-applied="{{applied}}" data-only="{{only}}" role="region" aria-label="College data and selection table"></div>
+    <div id="collegeDirectory" data-applied="{{applied}}" data-only="{{only}}" data-admissions="{{admissions}}" role="region" aria-label="College data and selection table"></div>
    </div>
   </div></div>
   <div class="band result" id="compareResults" aria-labelledby="results-title" hidden><div class="in">
