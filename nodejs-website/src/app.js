@@ -15,6 +15,8 @@ const { startScheduler } = require('./services/updater');
 connectDB();
 console.log('App started!');
 const app = express();
+// Password reset is offered only when email sending is set up
+app.locals.canReset = require('./services/mailer').configured();
 const PORT = process.env.PORT || 3000;
 
 // Render terminates HTTPS in front of the app
