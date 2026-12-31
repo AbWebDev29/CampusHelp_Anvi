@@ -1,8 +1,10 @@
 (function () {
   'use strict';
 
-  const colleges = window.COLLEGES;
   const directory = document.getElementById('collegeDirectory');
+  // The workspace lists private colleges only; the public compare page lists them all.
+  const privateOnly = directory.dataset.only === 'private';
+  const colleges = window.COLLEGES.filter((college) => !privateOnly || college.isPrivate);
   const count = document.getElementById('selectionCount');
   const compareButton = document.getElementById('compareButton');
   const clearButton = document.getElementById('clearButton');
@@ -22,7 +24,7 @@
   const has = (college) => Object.prototype.hasOwnProperty.call(applied, college.id);
   const application = (college) => (has(college)
     ? `<div><span class="stamp">✓ Applied</span><small>ID ${escapeHtml(applied[college.id])}</small></div>`
-    : `<a href="/apply/${college.id}">Apply</a> · <a href="/applications?college=${college.id}">Mark as applied</a>`);
+    : `${privateOnly ? '<div><small>Not applied</small></div>' : ''}<a href="/apply/${college.id}">Apply</a> · <a href="/applications?college=${college.id}">Mark as applied</a>`);
 
   function renderDirectory() {
     const rows = colleges.map((college) => `<tr data-id="${college.id}">

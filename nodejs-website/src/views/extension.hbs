@@ -41,19 +41,9 @@
         </div>
       {{/if}}
       </div></div>
- <div class="band"><div class="in"><h2>Private colleges</h2>
-      <p>Applied to {{appliedCount}} of {{privateColleges.length}}. A college counts as applied once you record its application ID.</p>
-      <ul class="colleges">
-        {{#each privateColleges}}
-        <li><div><strong>{{this.short}}</strong><small>{{this.location}} · NIRF {{this.rank}}</small></div>
-          {{#if this.applied}}<span class="stamp">✓ Applied · {{this.applicationId}}</span>{{else}}<span class="note">Not applied</span>{{/if}}
-          <a class="btn alt" href="/apply/{{this.id}}">{{#if this.applied}}View{{else}}Apply{{/if}}</a></li>
-        {{/each}}
-      </ul>
-      </div></div>
  <div class="cmp" id="compare">
- <div class="band"><div class="in"><h2>Compare colleges side by side</h2><p>Pick up to four to see campus scale, placements and NIRF rank together.</p></div></div>
- {{> compare}}
+ <div class="band"><div class="in"><h2>Private colleges</h2><p>Applied to {{appliedCount}} of {{privateCount}}. A college counts as applied once you record its application ID. Tick up to four to compare them.</p></div></div>
+ {{> compare only="private"}}
  </div>
  <div class="band guide" id="admissions"><div class="in"><h2>Private engineering colleges, B.Tech admissions</h2><p style="margin-top:16px">Each row shows the admission cycle it belongs to. Dates can change by campus, programme and counselling round. Check the official page for the latest notice.</p><table class="stack">
         <thead><tr><th scope="col">College / campus</th><th scope="col">Entrance route</th><th scope="col">Application window</th><th scope="col">Exam window</th><th scope="col">Result / status</th><th scope="col">Official link</th></tr></thead>

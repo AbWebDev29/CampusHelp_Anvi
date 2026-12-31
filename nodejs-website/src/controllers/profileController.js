@@ -91,13 +91,12 @@ async function workspace(req, res, next) {
       getProfile(userId), getAdmissions(), documentList(userId), getColleges(), Application.find({ user: userId }).lean()
     ]);
     const applied = new Map(applications.map((item) => [item.collegeKey, item.applicationId]));
-    const privateColleges = colleges.filter((college) => college.isPrivate)
-      .map((college) => ({ ...college, applied: applied.has(college.id), applicationId: applied.get(college.id) }));
+    const privateColleges = colleges.filter((college) => college.isPrivate);
     res.set('cache-control', 'no-store').render('extension', {
       user: req.session.user,
-      privateColleges,
+      privateCount: privateColleges.length,
       applied: JSON.stringify(Object.fromEntries(applied)),
-      appliedCount: privateColleges.filter((college) => college.applied).length,
+      appliedCount: privateColleges.filter((college) => applied.has(college.id)).length,
       groups: profile && toGroups(profile),
       documents: documents.filter((doc) => doc.saved),
       missing: documents.filter((doc) => !doc.saved).map((doc) => doc.label).join(', '),
