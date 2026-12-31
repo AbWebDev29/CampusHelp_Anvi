@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
+const zip = require('../services/zip');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const applicationController = require('../controllers/applicationController');
@@ -18,6 +21,13 @@ router.get('/forgot', authController.forgotPage);
 router.post('/forgot', authController.forgot);
 router.get('/reset/:token', authController.resetPage);
 router.post('/reset/:token', authController.reset);
+// The browser extension, zipped from its folder
+const extensionDir = path.join(__dirname, '../my-autofill-extension');
+router.get('/autofill/campushelp-autofill.zip', (req, res) => {
+  const files = fs.readdirSync(extensionDir).filter((name) => !name.startsWith('.'))
+    .map((name) => ({ name: `campushelp-autofill/${name}`, data: fs.readFileSync(path.join(extensionDir, name)) }));
+  res.attachment('campushelp-autofill.zip').send(zip(files));
+});
 router.get('/privacy', (req, res) => res.render('privacy', { user: req.session.user }));
 
 // College list with the latest saved ranking; registered before the static files in app.js

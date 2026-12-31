@@ -29,7 +29,7 @@
  <div class="shelfside"><div class="stick"><div><h1>Student profile</h1><p>Step 2 of 3. Fill it in once, then copy any detail from your workspace.</p><p class="count" id="count" role="status"></p></div>
   <div class="shelf" id="shelf" aria-hidden="true"><img src="/img/s1.webp" alt="" style="--h:77%"><img src="/img/s2.webp" alt="" style="--h:70%"><img src="/img/s3.webp" alt="" style="--h:100%"><img src="/img/s4.webp" alt="" style="--h:87%"><img src="/img/s5.webp" alt="" style="--h:71%"></div></div></div>
  <div class="fields"><div id="profileForm">
-      <p class="note">Everything is compulsory. Save each section as you finish it.</p>
+      <p class="note">Everything is compulsory unless marked optional. Save each section as you finish it.</p>
       {{#unless consented}}
       <label class="consent"><input type="checkbox" id="consent" value="yes"> <span>I agree that CampusHelp stores these details and documents so that I can use them in my applications, as described in the <a href="/privacy" target="_blank">privacy note</a>. If I am under 18, my parent or guardian agrees too.</span></label>
       {{/unless}}
@@ -38,13 +38,13 @@
       <fieldset>
         <legend>{{this.title}}</legend>
         {{#each this.fields}}
-        <div data-field="{{this.name}}"{{#if this.saved}} data-saved{{/if}}>
+        <div data-field="{{this.name}}"{{#if this.saved}} data-saved{{/if}}{{#if this.optional}} data-optional{{/if}}>
           {{#if this.parts}}
           <span class="label" id="{{this.name}}-label">{{this.label}}</span>
           <div class="date" role="group" aria-labelledby="{{this.name}}-label">{{#each this.parts}}<select name="{{this.name}}" aria-label="{{this.placeholder}}" required><option value="">{{this.placeholder}}</option>{{#each this.options}}<option value="{{this.value}}"{{#if this.selected}} selected{{/if}}>{{this.text}}</option>{{/each}}</select>{{/each}}</div>
-          {{else}}<label for="{{this.name}}">{{this.label}}</label>
+          {{else}}<label for="{{this.name}}">{{this.label}}{{#if this.optional}} <small>(optional)</small>{{/if}}</label>
           {{#if this.options}}
-          <select id="{{this.name}}" name="{{this.name}}" required><option value="">Choose</option>{{#each this.options}}<option{{#if this.selected}} selected{{/if}}>{{this.text}}</option>{{/each}}</select>
+          <select id="{{this.name}}" name="{{this.name}}"{{#if this.required}} required{{/if}}><option value="">Choose</option>{{#each this.options}}<option{{#if this.selected}} selected{{/if}}>{{this.text}}</option>{{/each}}</select>
           {{else}}
           <input type="{{this.type}}" id="{{this.name}}" name="{{this.name}}" value="{{this.value}}"{{#if this.step}} step="{{this.step}}"{{/if}}{{#if this.inputmode}} inputmode="{{this.inputmode}}"{{/if}}{{#if this.required}} required{{/if}}>
           {{/if}}{{/if}}

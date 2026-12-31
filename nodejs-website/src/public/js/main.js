@@ -29,7 +29,7 @@
   // Profile page: one book rises for every fifth of the form.
   const profile = document.getElementById('profileForm');
   if (profile) {
-    const fields = Array.from(profile.querySelectorAll('[data-field]'));
+    const fields = Array.from(profile.querySelectorAll('[data-field]:not([data-optional])'));
     const books = Array.from(document.getElementById('shelf').children);
     const done = (field) => field.hasAttribute('data-saved') || Array.from(field.querySelectorAll('input, select')).every((el) => el.value.trim());
     const update = () => {

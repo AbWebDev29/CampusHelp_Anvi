@@ -41,7 +41,7 @@ button,.btn{font:700 17px/1.2 var(--body);cursor:pointer}
 .btn[disabled]{background:#b98f86;box-shadow:none;transform:none;cursor:not-allowed}
 .btn.alt{background:var(--white);color:var(--ink);border:2px solid var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+label,.label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
 input:not([type=checkbox]),textarea{width:100%;min-height:50px;padding:11px 13px;font:500 17px/1.4 var(--body);color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:3px;transition:box-shadow .15s}
 input:not([type=checkbox]):focus,textarea:focus{outline:0;box-shadow:0 5px 0 var(--red)}
 input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--red);cursor:pointer}
@@ -271,8 +271,17 @@ select{width:100%;min-height:50px;padding:11px 13px;font:500 17px/1.4 var(--body
 .narrow{max-width:560px;display:grid;gap:18px}
 footer a{color:inherit}
 .section{margin-bottom:48px}.section fieldset{margin-bottom:20px}
-.date{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.3fr);gap:6px}.date select{padding-left:8px;padding-right:2px}.label{display:block}
+.date{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.3fr);gap:6px}.date select{padding-left:8px;padding-right:2px}
 #profileForm>.note,#profileForm>.consent{margin-bottom:28px}
 .pick.wide{grid-template-columns:minmax(0,1fr)}.wide .tray{position:static;grid-template-columns:auto minmax(0,1fr);align-items:end}.wide .slots{width:270px}.wide .slots:has(p){height:96px}
 .wide #collegeDirectory table{font-size:15px}.wide #collegeDirectory td,.wide #collegeDirectory th{padding-left:6px;padding-right:6px;vertical-align:top}
 @media (max-width:640px){.wide .tray{grid-template-columns:minmax(0,1fr)}}
+fieldset{align-items:start}
+/* saved details: sections one under another, rows lined up in a grid */
+.groups{grid-template-columns:minmax(0,1fr);gap:44px}
+.group{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
+.groups .group h4{align-self:stretch;display:flex;align-items:center}
+.group .copy-section{grid-column:2;grid-row:1;margin:0 0 6px}
+.group dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:44px}
+.group .f{align-content:center;min-height:68px}
+.steps{padding-left:22px;display:grid;gap:8px;margin:18px 0}

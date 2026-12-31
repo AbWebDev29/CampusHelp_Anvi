@@ -21,6 +21,8 @@ const dataSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  area: String,
+  city: String,
   dateOfBirth: String,
   gender: String,
   category: String,

@@ -33,13 +33,26 @@
         {{> profile}}
         {{#if missing}}<p class="note" style="margin-top:24px">Still to upload: {{missing}}. <a href="/data#documents">Add them</a></p>{{/if}}
         {{#if documents}}<h3 style="margin-top:36px">Documents</h3><div class="row">{{#each documents}}<a class="btn alt" href="/documents/{{this.kind}}">Download {{this.label}}</a>{{/each}}</div>{{/if}}
-        <p class="note" style="margin-top:24px">To fill a form in one click, install the CampusHelp browser extension (see its README in the project). <a href="/account">Manage your account</a></p>
+        <p class="note" style="margin-top:24px"><a href="#autofill">Fill college forms in one click</a> · <a href="/account">Manage your account</a></p>
       {{else}}
         <div class="empty">
           <p>No entries found.</p>
           <a href="/data" class="btn">Add your first entry</a>
         </div>
       {{/if}}
+      </div></div>
+ <div class="band" id="autofill"><div class="in"><h2>Fill forms automatically</h2>
+      <p>The CampusHelp extension for Chrome or Edge types your saved details into a college's application form. It works on a computer, not on a phone or in Safari.</p>
+      <p><a class="btn" href="/autofill/campushelp-autofill.zip">Download the extension</a></p>
+      <ol class="steps">
+        <li>Unzip the downloaded file. Keep the <strong>campushelp-autofill</strong> folder somewhere you will not delete it.</li>
+        <li>In Chrome, type <strong>chrome://extensions</strong> in the address bar (in Edge, <strong>edge://extensions</strong>).</li>
+        <li>Turn on <strong>Developer mode</strong>.</li>
+        <li>Press <strong>Load unpacked</strong> and choose the campushelp-autofill folder.</li>
+        <li>Log in to CampusHelp in the same browser, then open the college's application form.</li>
+        <li>Click the puzzle-piece icon, choose <strong>CampusHelp Autofill</strong> and press <strong>Fill this page</strong>.</li>
+        <li>Check every filled field (outlined in green) before you submit. Upload documents yourself.</li>
+      </ol>
       </div></div>
  <div class="cmp" id="admissions">
  <div class="band"><div class="in"><h2>Private colleges</h2><p>Applied to {{appliedCount}} of {{privateCount}}. A college counts as applied once you record its application ID. Tick up to four to compare them. Each date belongs to the admission cycle shown with the college and can change by campus, programme and counselling round, so check the official page. Future dates are announced by each institution.</p></div></div>

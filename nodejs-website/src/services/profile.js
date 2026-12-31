@@ -11,7 +11,8 @@ function toValues(entry) {
   return Object.fromEntries(FIELDS.map(({ name }) => {
     let value = entry[name];
     if (name === 'adharNumber') value = decrypt(value);
-    if (name === 'subjects') value = (value || []).join(', ');
+    const subject = /^subject(\d)$/.exec(name);
+    if (subject) value = (entry.subjects || [])[Number(subject[1]) - 1];
     return [name, value == null ? '' : String(value)];
   }));
 }
@@ -38,7 +39,7 @@ function clean(body = {}, fields = FIELDS, { keepAadhaar = false } = {}) {
     if (field.name === 'adharNumber') raw = raw.replace(/[\s-]/g, '');
     const fail = (why) => ({ error: `${field.label}: ${why}` });
     if (!raw) {
-      if (!(field.name === 'adharNumber' && keepAadhaar)) return fail('required');
+      if (!field.optional && !(field.name === 'adharNumber' && keepAadhaar)) return fail('required');
       values[field.name] = '';
       continue;
     }
@@ -59,7 +60,11 @@ function clean(body = {}, fields = FIELDS, { keepAadhaar = false } = {}) {
 async function saveProfile(userId, values) {
   const current = await latest(userId);
   const set = { ...values, consentAt: (current && current.consentAt) || new Date() };
-  if ('subjects' in values) set.subjects = values.subjects.split(',').map((s) => s.trim()).filter(Boolean);
+  if ('subject1' in values) {
+    const keys = Object.keys(values).filter((name) => /^subject\d$/.test(name));
+    set.subjects = keys.map((name) => values[name]).filter(Boolean);
+    keys.forEach((name) => delete set[name]);
+  }
   for (const name of ['year10', 'year12', 'jeeMainPercentile', 'jeeMainRank']) if (name in set) set[name] = Number(set[name]);
   const skippedAadhaar = Boolean(values.adharNumber) && !hasKey();
   if (values.adharNumber && hasKey()) set.adharNumber = encrypt(values.adharNumber);
@@ -74,9 +79,9 @@ function toGroups(values) {
   return GROUPS.map((group) => ({
     title: group.title,
     rows: group.fields
-      .filter((field) => values[field.name] !== '')
+      .filter((field) => values[field.name])
       .map((field) => ({
-        label: field.name === 'subjects' ? 'Subjects' : field.label,
+        label: field.label,
         shown: field.name === 'adharNumber' ? maskAadhaar(values[field.name]) : values[field.name],
         copy: values[field.name],
         private: field.name === 'adharNumber'

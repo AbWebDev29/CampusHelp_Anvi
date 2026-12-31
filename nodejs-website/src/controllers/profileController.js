@@ -38,13 +38,15 @@ function formModel(values) {
     title: group.title,
     fields: group.fields.map((field) => {
       const aadhaar = field.name === 'adharNumber';
-      const value = aadhaar ? '' : values[field.name] || '';
+      let value = aadhaar ? '' : values[field.name] || '';
+      // Text typed before this became a list, such as "cbse", still selects its entry
+      if (field.options) value = field.options.find((option) => option.toLowerCase() === value.toLowerCase()) || '';
       const saved = aadhaar && Boolean(values.adharNumber);
       return {
         ...field,
         value,
         saved,
-        required: !saved,
+        required: !saved && !field.optional,
         hint: saved ? `Saved: ${maskAadhaar(values.adharNumber)}. Leave blank to keep it.` : field.hint,
         parts: field.type === 'date' ? dateParts(field.name, value) : null,
         options: field.options && choices(field.options.map((option) => [option, option]), value)

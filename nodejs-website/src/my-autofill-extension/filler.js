@@ -5,6 +5,7 @@
 
   // First match wins, so the parent and school rules come before the plain ones.
   const RULES = [
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => [`subject${n}`, new RegExp(`^subject ?${n}( name)?$`)]),
     ['fatherEmail', /father.*(e ?mail)/],
     ['motherEmail', /mother.*(e ?mail)/],
     ['fatherMobileNumber', /father.*(mobile|phone|contact)/],
@@ -29,7 +30,11 @@
     ['category', /^(social |caste |reservation |student )?category( |$)|\bcaste\b/],
     ['pincode', /pin ?code|postal|zip/],
     ['state', /\bstate\b|address level1/],
-    ['address', /address/],
+    [null, /(exam|test|birth|prefer).*(city|town)|(city|town).*(prefer|of birth)/],
+    ['city', /address level2|\bcity\b|\btown\b/],
+    ['address', /address ?line ?1|^street( name)?$|house (and )?(street|no|number)/],
+    ['area', /address ?line ?2|locality|^area( name)?$|colony/],
+    ['fullAddress', /address/],
     ['age', /(^| )age( |$)/],
     [null, /user ?name|school|college|exam|bank|nominee|emergency/],
     ['name', /(^| )(full |student |candidate |applicant )?s? ?name( |$)|name of (the )?(student|candidate|applicant)/]
@@ -81,13 +86,14 @@
   }
 
   function fill(profile, doc = root.document) {
+    const details = { ...profile, fullAddress: [profile.address, profile.area, profile.city].filter(Boolean).join(', ') };
     let filled = 0;
     doc.querySelectorAll('input, select, textarea').forEach((element) => {
       if (['password', 'file', 'hidden', 'submit', 'button', 'checkbox', 'search'].includes(element.type) || !element.getClientRects().length) return;
       // A radio button's own label says "Female", so the question is in its name or its group's legend.
       const legend = element.type === 'radio' && element.closest('fieldset') && element.closest('fieldset').querySelector('legend');
       const key = keyFor(element.type === 'radio' ? [legend && legend.textContent, element.name] : describe(element));
-      if (key && profile[key] && set(element, profile[key])) filled += 1;
+      if (key && details[key] && set(element, details[key])) filled += 1;
     });
     return filled;
   }
