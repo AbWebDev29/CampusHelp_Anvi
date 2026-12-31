@@ -1,0 +1,19 @@
+ <div class="band"><div class="in pick">
+   <div class="tray">
+    <div class="slots" id="collegePile" aria-hidden="true"><p>Tick a college and its book lands here.</p></div>
+    <div style="display:grid;gap:14px"><strong id="selectionCount" aria-live="polite">0 / 4 selected</strong>
+     <div class="row"><button type="button" class="btn" id="compareButton" disabled>Compare selected</button><button type="button" class="btn alt" id="clearButton">Clear</button></div>
+     <p class="msg" id="selectionStatus" role="status" aria-live="polite"></p></div>
+   </div>
+   <div>
+    <div class="find"><label for="collegeSearch">Find a college</label><input type="search" id="collegeSearch" placeholder="Name, city or state" autocomplete="off"></div>
+    <p class="note" id="searchStatus" role="status"></p>
+    <div id="collegeDirectory" data-applied="{{applied}}" role="region" aria-label="College data and selection table"></div>
+   </div>
+  </div></div>
+  <div class="band result" id="compareResults" aria-labelledby="results-title" hidden><div class="in">
+   <h2 id="results-title">Side by side</h2>
+   <div class="bars" id="comparisonBars"></div>
+   <div class="scroll" id="comparisonTable"></div>
+   <p class="note">Every figure is what the college reported to NIRF 2025 for its four-year UG programmes: students enrolled, students who graduated in the minimum time in 2023–24, how many of those were placed, and their median yearly salary. The rank and score are the latest NIRF Engineering ranking we could read, with its year beside the rank; the rank links to the college’s 2025 report. “Not reported” means NIRF does not publish a disclosure for a college outside its ranked list. Entrance cutoffs vary by branch, category and round, so check the admissions page. Source: <a href="https://www.nirfindia.org/Rankings/2025/EngineeringRanking.html" target="_blank" rel="noopener noreferrer">NIRF 2025 Engineering ranking</a>.</p>
+  </div></div>

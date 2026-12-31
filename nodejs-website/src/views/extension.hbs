@@ -51,7 +51,10 @@
         {{/each}}
       </ul>
       </div></div>
- <div class="cta dark"><div class="row"><span class="pile"><img src="/img/c1.webp" alt=""><img src="/img/c2.webp" alt=""><img src="/img/c3.webp" alt=""><img src="/img/c4.webp" alt=""></span><div><h3>Compare colleges side by side</h3><p>Review campus scale, placements, NIRF rank and admission details.</p></div></div><a class="btn" href="/compare-colleges">Open college comparison</a></div>
+ <div class="cmp" id="compare">
+ <div class="band"><div class="in"><h2>Compare colleges side by side</h2><p>Pick up to four to see campus scale, placements and NIRF rank together.</p></div></div>
+ {{> compare}}
+ </div>
  <div class="band guide" id="admissions"><div class="in"><h2>Private engineering colleges, B.Tech admissions</h2><p style="margin-top:16px">Each row shows the admission cycle it belongs to. Dates can change by campus, programme and counselling round. Check the official page for the latest notice.</p><table class="stack">
         <thead><tr><th scope="col">College / campus</th><th scope="col">Entrance route</th><th scope="col">Application window</th><th scope="col">Exam window</th><th scope="col">Result / status</th><th scope="col">Official link</th></tr></thead>
         <tbody>
@@ -66,6 +69,8 @@
 <script src="/js/main.js"></script>
 <script src="/js/split-view.js"></script>
 <script src="/js/copy.js"></script>
+<script src="/js/colleges.js"></script>
+<script src="/js/college-compare.js"></script>
 <script src="/js/anvi.js"></script>
 </body>
 </html>

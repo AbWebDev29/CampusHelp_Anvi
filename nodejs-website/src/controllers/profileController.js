@@ -96,6 +96,7 @@ async function workspace(req, res, next) {
     res.set('cache-control', 'no-store').render('extension', {
       user: req.session.user,
       privateColleges,
+      applied: JSON.stringify(Object.fromEntries(applied)),
       appliedCount: privateColleges.filter((college) => college.applied).length,
       groups: profile && toGroups(profile),
       documents: documents.filter((doc) => doc.saved),
