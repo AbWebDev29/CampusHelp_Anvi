@@ -1,10 +1,10 @@
 const Application = require('../models/application');
 const { ask, cleanHistory } = require('../services/anvi');
 const { currentUser } = require('../security/session');
-const { getClient } = require('../services/claude');
+const { configured } = require('../services/gemini');
 const { getColleges, getAdmissions } = require('../services/collegeStore');
 
-// Every question costs money, so cap each student and the whole site. Counts reset on restart.
+// The free tier has its own limits, so cap each student and the whole site. Counts reset on restart.
 const PER_STUDENT_HOURLY = 20;
 const SITE_DAILY = Number(process.env.ANVI_DAILY_LIMIT) || 300;
 const HOUR = 60 * 60 * 1000;
@@ -22,7 +22,7 @@ function allow(userId, now = Date.now()) {
 
 async function chat(req, res) {
   if (!(await currentUser(req).catch(() => null))) return res.status(401).json({ error: 'Log in to chat with Anvi.' });
-  if (!getClient()) return res.status(503).json({ error: 'Anvi is not switched on yet. Please try again later.' });
+  if (!configured()) return res.status(503).json({ error: 'Anvi is not switched on yet. Please try again later.' });
   const history = cleanHistory(req.body && req.body.history);
   if (!history) return res.status(400).json({ error: `Type a question of up to 2000 characters.` });
   const userId = String(req.session.user.id);
@@ -30,11 +30,12 @@ async function chat(req, res) {
   try {
     const [colleges, admissions, applications] = await Promise.all([
       getColleges(), getAdmissions(),
-      Application.find({ user: userId }).lean().catch(() => [])
+      Application.find({ user: userId, applicationId: { $nin: ['', null] } }).lean().catch(() => [])
     ]);
     res.json(await ask({ history, colleges, admissions, appliedTo: applications.map((item) => item.collegeName) }));
   } catch (err) {
     console.error('Anvi request failed:', err.status || '', err.message);
+    if (err.status === 429) return res.status(429).json({ error: 'Anvi has reached its free limit for now. Please try again later.' });
     res.status(502).json({ error: 'Anvi could not answer just now. Please try again.' });
   }
 }

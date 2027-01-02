@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Parent consent · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a></header>
+  <main>
+ <div class="band"><div class="in narrow">
+  {{#unless valid}}
+  <h1>Link not valid</h1>
+  <p>This link has expired or was replaced. Ask the student for a new one from their Account page.</p>
+  {{else}}
+  {{#if given}}
+  <h1>You agreed</h1>
+  <p>{{parentName}}, you agreed on {{givenOn}} that CampusHelp may keep {{student}}’s details. Keep this link: it is how you withdraw.</p>
+  {{#unless own}}<form method="post" onsubmit="return confirm('Withdraw your consent?')"><input type="hidden" name="action" value="withdraw"><div><button type="submit" class="btn alt">Withdraw consent</button></div></form>
+  <p class="note">After that nothing new is saved. To erase what is there, {{student}} can delete the account from the Account page, or you can write to us through the <a href="/login#contactForm">contact form</a>.</p>{{/unless}}
+  {{/if}}
+  {{#if withdrawn}}
+  <h1>Consent withdrawn</h1>
+  <p>Nothing new will be saved for {{student}}. To erase what is there, the account can be deleted from the Account page, or you can write to us through the <a href="/login#contactForm">contact form</a>.</p>
+  {{/if}}
+  {{#if pending}}
+  <h1>May we keep {{student}}’s details?</h1>
+  <p>CampusHelp helps students fill in college applications and keep track of deadlines. {{student}} is under 18, so we ask a parent or guardian first.</p>
+  {{#if own}}<div class="alert" role="alert">You are logged in as the student. A parent or guardian has to open this link on their own phone.</div>{{/if}}
+  {{> notice}}
+  <p class="promise"><strong>We never sell this.</strong> No college, coaching centre, lender or advertiser gets these details from us. Read the full <a href="/privacy" target="_blank">privacy note</a>.</p>
+  {{#unless own}}
+  {{#if error}}<div class="alert" role="alert">{{error}}</div>{{/if}}
+  <form method="post">
+   <div><label for="parentName">Your full name</label><input id="parentName" name="parentName" maxlength="100" autocomplete="name" required></div>
+   <div><label for="relationship">You are the student’s</label><select id="relationship" name="relationship" required><option value="">Choose</option>{{#each relationships}}<option>{{this}}</option>{{/each}}</select></div>
+   <label class="consent"><input type="checkbox" name="adult" value="yes" required> <span>I am 18 or older and I am this student’s parent or legal guardian.</span></label>
+   <label class="consent"><input type="checkbox" name="agree" value="yes" required> <span>I agree that CampusHelp stores and uses the details listed above for college applications.</span></label>
+   <div><button type="submit" class="btn">I agree</button></div>
+  </form>
+  <p class="note">If you do not agree, just close this page. You can withdraw at any time with this same link.</p>
+  {{/unless}}
+  {{/if}}
+  {{/unless}}
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

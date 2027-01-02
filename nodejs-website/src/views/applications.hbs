@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="/css/campushelp.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
 </head>
 <body>
 <div class="page">
@@ -15,41 +17,62 @@
     <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
     <nav aria-label="Pages">
       <a href="/login">Welcome</a>
-      <a href="/signup">Create account</a>
       <a href="/data">Student profile</a>
       <a href="/extension">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
       <a href="/applications" aria-current="page">Applications</a>
+      <a href="/deadlines">Deadlines</a>
+      <a href="/guides">Guides</a>
+      <a href="/account">Account</a>
       <a href="/logout">Log out</a>
     </nav>
   </header>
   <main>
-<div class="head"><div class="lead"><h1>Your applications</h1><p>Applied somewhere? Add the application ID the college gave you and it is ticked off as applied, here and in the college list.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+<div class="head"><div class="lead"><h1>Your applications</h1><p>Keep every college, deadline and payment in one place. With an application ID, a college also shows as applied in the college list.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ {{#if alerts}}<div class="band result" id="risk"><div class="in"><h2>Seats and money at risk</h2>
+  {{#if paidTotal}}<p>You have paid {{paidTotal}} to colleges you have not joined yet.</p>{{/if}}
+  <ul class="risks">{{#each alerts}}<li><strong>{{this.college}}</strong> {{this.message}}{{#if this.id}} <a href="/applications?edit={{this.id}}#add">Update</a>{{/if}}</li>{{/each}}</ul></div></div>{{/if}}
  <div class="band cmp"><div class="in pick">
-  <form action="/applications" method="post">
-   <h2>Add one</h2>
+  <form action="/applications#add" method="post" id="add">
+   <h2>{{#if form.id}}Edit{{else}}Add one{{/if}}</h2>
    {{#if error}}<div class="alert" role="alert">{{error}}</div>{{/if}}
-   <div><label for="app-college">College</label><input id="app-college" name="college" list="collegeNames" value="{{form.college}}" maxlength="150" autocomplete="off" required>
+   {{#if form.id}}<input type="hidden" name="id" value="{{form.id}}">{{/if}}
+   <div><label for="app-college">College</label><input id="app-college" name="college" list="collegeNames" value="{{form.college}}" maxlength="150" autocomplete="off" required{{#if form.id}} readonly{{/if}}>
     <datalist id="collegeNames">{{#each colleges}}<option value="{{this.name}}">{{this.short}}</option>{{/each}}</datalist></div>
-   <div><label for="app-id">Application ID</label><input id="app-id" name="applicationId" value="{{form.applicationId}}" maxlength="60" autocomplete="off" required></div>
-   <div><button type="submit" class="btn">Mark as applied</button></div>
-   <p class="note">Not in the list? Type the college’s name. Saving a college again replaces its ID.</p>
+   <div><label for="app-id">Application ID</label><input id="app-id" name="applicationId" value="{{form.applicationId}}" maxlength="60" autocomplete="off"><small>Leave empty if you have not applied yet.</small></div>
+   <details{{#if form.id}} open{{/if}}{{#if error}} open{{/if}}><summary>Status, deadline and money</summary><div class="stacked">
+    <div><label for="app-status">Status</label><select id="app-status" name="status"><option value="">Choose</option>{{#each statuses}}<option value="{{this.id}}"{{#if this.selected}} selected{{/if}}>{{this.label}}</option>{{/each}}</select></div>
+    <div><label for="app-deadline">Next deadline</label><input type="date" id="app-deadline" name="deadline" value="{{form.deadline}}"></div>
+    <div><label for="app-next">Next step</label><input id="app-next" name="nextStep" value="{{form.nextStep}}" maxlength="200" placeholder="Pay the second instalment"></div>
+    <div><label for="app-fee">Fee paid so far, in rupees</label><input id="app-fee" name="feePaid" value="{{form.feePaid}}" inputmode="numeric" maxlength="12"></div>
+    <div><label for="app-refund">Refund cut-off</label><input type="date" id="app-refund" name="refundBy" value="{{form.refundBy}}"><small>The last day to withdraw and get your money back. See below.</small></div>
+   </div></details>
+   <div class="row"><button type="submit" class="btn">Save</button>{{#if form.id}}<a href="/applications">Cancel</a>{{/if}}</div>
+   <p class="note">Not in the list? Type the college’s name.</p>
   </form>
   <div>
-   <h2>Applied{{#if applications}} ({{applications.length}}){{/if}}</h2>
+   <h2>Tracked{{#if applications}} ({{applications.length}}){{/if}}</h2>
    {{#if applications}}
    <table class="stack">
-    <thead><tr><th scope="col">College</th><th scope="col">Application ID</th><th scope="col">Added</th><th scope="col">Links</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+    <thead><tr><th scope="col">College</th><th scope="col">Application ID</th><th scope="col">Next</th><th scope="col">Money</th><th scope="col"><span class="sr">Change</span></th></tr></thead>
     <tbody>
      {{#each applications}}
-     <tr><td data-l="College"><span class="stamp">✓ Applied</span> {{this.collegeName}}</td><td data-l="Application ID" class="num">{{this.applicationId}}</td><td data-l="Added">{{this.addedOn}}</td><td data-l="Links">{{#if this.college}}<a href="/apply/{{this.college.id}}">Apply view</a> · <a href="{{this.college.site}}" target="_blank" rel="noopener noreferrer">College website</a>{{/if}}</td>
-      <td data-l=""><form action="/applications/{{this._id}}/delete" method="post" onsubmit="return confirm('Remove this application from your list?')"><button type="submit" class="copy" aria-label="Remove {{this.collegeName}}">Remove</button></form></td></tr>
+     <tr><td data-l="College"><span class="stamp">{{#if this.applied}}✓ {{/if}}{{this.statusText}}</span> {{this.collegeName}}{{#if this.college}}<br><span class="plain"><a href="/apply/{{this.college.id}}">Apply view</a> · <a href="{{this.college.site}}" target="_blank" rel="noopener noreferrer">College website</a></span>{{/if}}</td>
+      <td data-l="Application ID" class="num"><div>{{#if this.applied}}{{this.applicationId}}{{else}}None yet{{/if}}<br><span class="note">Added {{this.addedOn}}</span></div></td>
+      <td data-l="Next"><div>{{#if this.deadlineText}}{{this.deadlineText}}<br>{{/if}}{{this.nextStep}}</div></td>
+      <td data-l="Money"><div>{{#if this.feeText}}{{this.feeText}} paid<br>{{/if}}{{#if this.refundText}}Refund until {{this.refundText}}{{/if}}</div></td>
+      <td data-l=""><div class="row"><a class="copy" href="/applications?edit={{this._id}}#add" aria-label="Edit {{this.collegeName}}">Edit</a><form action="/applications/{{this._id}}/delete" method="post" onsubmit="return confirm('Remove this application from your list?')"><button type="submit" class="copy" aria-label="Remove {{this.collegeName}}">Remove</button></form></div></td></tr>
      {{/each}}
     </tbody>
    </table>
    {{else}}
    <div class="empty"><p>Nothing here yet. Add your first application, or pick a college from the list.</p><a class="btn alt" href="/compare-colleges">Browse colleges</a></div>
    {{/if}}
+   <h3 class="gap" id="refunds">Finding the refund cut-off</h3>
+   <ol class="steps"><li><strong>The college’s own refund page comes first.</strong> Save the date it gives. Manipal, for example, kept the whole programme fee after <a href="https://www.manipal.edu/admissions/fee-refund-policy-2026-aicte-approved-programs-other-than-mba" target="_blank" rel="noopener noreferrer">31 July 2026</a>.</li>
+    <li><strong>AICTE, for technical colleges:</strong> full refund up to <a href="https://thecsrjournal.in/aicte-has-revised-the-academic-calendar-extending-admission-deadlines-to-streamline-the-process-for-students" target="_blank" rel="noopener noreferrer">31 July in 2026</a>.</li>
+    <li><strong>UGC, for universities:</strong> full refund up to <a href="https://www.jamiahamdard.ac.in/uploads/files/Notice_regarding_last_date_of_admissions_and_fee_refund_policy.pdf" target="_blank" rel="noopener noreferrer">30 September in 2026</a>.</li></ol>
+   <p class="note">The two regulators’ dates differ and the 2027 ones are not out. Neither is a promise of a refund. Ask the college in writing.</p>
   </div>
  </div></div>
   </main>

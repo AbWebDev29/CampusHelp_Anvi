@@ -3,7 +3,8 @@ const assert = require('node:assert');
 const crypto = require('../src/security/crypto');
 const limiter = require('../src/security/limiter');
 const { clean, toGroups } = require('../src/services/profile');
-const { keyFor } = require('../src/my-autofill-extension/filler');
+const { cleanMessage } = require('../src/controllers/contactController');
+const { keyFor, dateText } = require('../src/my-autofill-extension/filler');
 
 test('Aadhaar encryption round trips, masks and reads old plain values', () => {
   process.env.DATA_KEY = 'test-key';
@@ -56,4 +57,20 @@ test('the extension zip lists every file', () => {
   const out = zip([{ name: 'a/x.txt', data: Buffer.from('hello') }]);
   assert.equal(out.readUInt32LE(0), 0x04034b50);
   assert.equal(out.readUInt16LE(out.length - 12), 1);
+});
+
+test('contact messages are checked before they are saved', () => {
+  const body = { name: ' Asha ', email: 'asha@b.test', message: 'Hello' };
+  assert.deepEqual(cleanMessage(body).values, { name: 'Asha', email: 'asha@b.test', message: 'Hello' });
+  assert.match(cleanMessage({ ...body, email: 'asha' }).error, /valid email/);
+  assert.match(cleanMessage({ ...body, message: { $ne: '' } }).error, /Fill in/);
+  assert.match(cleanMessage({ ...body, message: 'x'.repeat(2001) }).error, /2000/);
+  assert.match(cleanMessage(undefined).error, /Fill in/);
+});
+
+test('the date of birth follows the format the form asks for', () => {
+  assert.equal(dateText('2008-05-04', ['Date of Birth']), '04/05/2008');
+  assert.equal(dateText('2008-05-04', ['DOB (DD-MM-YYYY)', null]), '04-05-2008');
+  assert.equal(dateText('2008-05-04', ['DOB', 'mm/dd/yyyy']), '05/04/2008');
+  assert.equal(dateText('2008-05-04', ['yyyy-mm-dd']), '2008-05-04');
 });

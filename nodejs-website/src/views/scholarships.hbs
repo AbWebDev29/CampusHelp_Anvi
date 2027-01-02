@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Scholarships and loans · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> sitenav}}
+  <main>
+<div class="head"><div class="lead"><h1>Scholarships and loans</h1><p>Answer what you like. Everything is optional, and your answers never leave this browser.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in pick">
+  <form id="matcher" autocomplete="off">
+   <h2>About you</h2>
+   <div><label for="m-gender">Gender</label><select id="m-gender" name="gender"><option value="">Skip</option>{{#each genders}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div>
+   <div><label for="m-category">Category</label><select id="m-category" name="category"><option value="">Skip</option>{{#each categories}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div>
+   <div><label for="m-income">Family income a year</label><select id="m-income" name="income"><option value="">Skip</option><option value="2.5">Up to ₹2.5 lakh</option><option value="4.5">₹2.5 to 4.5 lakh</option><option value="6">₹4.5 to 6 lakh</option><option value="8">₹6 to 8 lakh</option><option value="99">Above ₹8 lakh</option></select></div>
+   <div><label for="m-state">Home state, where you sat Class 12</label><select id="m-state" name="state"><option value="">Skip</option>{{#each states}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div>
+   <div><label for="m-first">Starting the first year of a degree?</label><select id="m-first" name="firstYear"><option value="">Skip</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+   <div><label for="m-college">College</label><select id="m-college" name="college"><option value="">Not sure yet</option><option value="central">IIT, NIT or IIIT</option><option value="aicte">Another AICTE-approved college</option></select></div>
+   <div><label for="m-top">In the top 20% of your board?</label><select id="m-top" name="top20"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+   <div><label for="m-other">Another scholarship or fee waiver?</label><select id="m-other" name="otherAid"><option value="">Skip</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+   <div><label for="m-disability">Disability of 40% or more?</label><select id="m-disability" name="disability"><option value="">Skip</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+   <div><label for="m-hard">Orphan, a parent lost to Covid-19 or killed in action, or a parent critically ill?</label><select id="m-hard" name="hardship"><option value="">Skip</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+   <div><button type="reset" class="btn alt">Clear</button></div>
+  </form>
+  <div><h2>Schemes</h2><p id="matchCount" class="count" role="status"></p>
+   <p class="note">A match means “likely, check”. Read the official guidelines and apply on <a href="https://scholarships.gov.in/" target="_blank" rel="noopener noreferrer">scholarships.gov.in</a>. Most schemes allow only one scholarship at a time.</p>
+   <ul class="cards two" id="matches"></ul>
+   <noscript><p>Turn on JavaScript to match schemes.</p></noscript></div>
+ </div></div>
+ <div class="band result" id="loans"><div class="in">
+  <h2>Loan check: PM Vidyalaxmi</h2>
+  <p>A government-backed education loan with no collateral and no guarantor, for students who get in on merit to a listed college. Management and NRI quota seats do not count.</p>
+  <table class="stack"><thead><tr><th scope="col">Family income a year</th><th scope="col">Help with interest while you study, plus one year</th></tr></thead><tbody>
+   <tr><td>Up to ₹4.5 lakh</td><td data-l="Help">All of it, on up to ₹10 lakh, for technical and professional courses at accredited colleges (CSIS scheme)</td></tr>
+   <tr><td>₹4.5 to 8 lakh</td><td data-l="Help">3% of it, on up to ₹10 lakh. Limited to 1 lakh new students a year</td></tr>
+   <tr><td>Above ₹8 lakh</td><td data-l="Help">None, but the loan itself is open to you</td></tr>
+  </tbody></table>
+  <p class="note">You cannot combine this help with another government scholarship or fee reimbursement. Source: <a href="{{SCHEME.url}}" target="_blank" rel="noopener noreferrer">{{SCHEME.name}}</a>.</p>
+  <h3 class="gap">Is your college listed?</h3>
+  <p class="note">From the <a href="{{LIST.url}}" target="_blank" rel="noopener noreferrer">{{LIST.name}}</a>, read on {{checkedOn}}. The list has no date, and 1,425 institutions were covered by July 2026, so “not found” does not mean no. Always confirm on the portal.</p>
+  <details class="round"><summary>Show all {{colleges.length}} colleges</summary>
+  <table class="stack"><thead><tr><th scope="col">College</th><th scope="col">In that list</th></tr></thead><tbody>{{#each colleges}}<tr><td>{{this.name}}</td><td data-l="In that list">{{#if this.found}}Yes{{#if this.campus}} ({{this.campus}}){{/if}}{{else}}Not found, check the portal{{/if}}</td></tr>{{/each}}</tbody></table></details>
+  <h3 class="gap">Keep these ready</h3>
+  <ul class="steps"><li>Admission letter and the college’s fee structure</li><li>Class 10 and 12 marksheets, and your entrance score card</li><li>Identity and address proof for you and the parent who borrows with you</li><li>Income certificate, if you want help with the interest</li></ul>
+  <p class="note">This is a general list, not the scheme’s own. Your bank may ask for more.</p>
+  <p class="row"><a class="btn" href="{{PORTAL}}" target="_blank" rel="noopener noreferrer">Open the PM Vidyalaxmi portal</a></p>
+  <p class="note">CampusHelp earns nothing from any lender.</p>
+ </div></div>
+  </main>
+{{> foot}}<script src="/js/scholarships.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>JoSAA and CSAB guide · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> sitenav}}
+  <main>
+<div class="head"><div class="lead"><h1>JoSAA and CSAB</h1><p>JoSAA fills seats at IITs, NITs, IIITs and other centrally funded colleges. CSAB then fills the NIT-type seats that are left.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in">
+  <div class="alert">These are the 2026 rules and dates, as a guide. The 2027 ones are not published yet. Check <a href="https://josaa.nic.in/" target="_blank" rel="noopener noreferrer">josaa.nic.in</a> before you act.</div>
+  <h2 class="gap">Freeze, Float or Slide</h2>
+  <ul class="cards">{{#each CHOICES}}<li class="card"><h3>{{this.name}}</h3><p>{{this.means}}</p><p><strong>Pick it if:</strong> {{this.pick}}</p><p class="note">{{this.catch}}</p></li>{{/each}}</ul>
+  <h2 class="gap">What it costs to hold or drop a seat</h2>
+  <table class="stack"><thead><tr><th scope="col">Payment</th><th scope="col">General, EWS, OBC-NCL</th><th scope="col">SC, ST, PwD</th><th scope="col">Good to know</th></tr></thead><tbody>
+   {{#each MONEY}}<tr><td>{{this.what}}</td><td data-l="General" class="num">{{this.general}}</td><td data-l="SC, ST, PwD" class="num">{{this.reserved}}</td><td data-l="Note">{{this.note}}</td></tr>{{/each}}
+  </tbody></table>
+ </div></div>
+ <div class="band result"><div class="in">
+  <h2>Your task list</h2><p class="note">Ticks are kept in this browser only.</p>
+  <details class="round" open><summary>Before Round 1 <small>2 to 11 June in 2026</small></summary><ul class="ticks">{{#each BEFORE}}<li><label><input type="checkbox" data-tick="{{this.id}}"> <span>{{this.text}}</span></label></li>{{/each}}</ul></details>
+  {{#each ROUNDS}}
+  <details class="round"><summary>Round {{this.n}} <small>result {{this.result}}, pay by {{this.pay}}, answer queries by {{this.query}}</small></summary>
+   {{#if this.withdraw}}<p class="note">Withdrawal window in 2026: {{this.withdraw}}.</p>{{/if}}
+   <ul class="ticks">{{#each this.tasks}}<li><label><input type="checkbox" data-tick="{{this.id}}"> <span>{{this.text}}</span></label></li>{{/each}}</ul></details>
+  {{/each}}
+  <details class="round"><summary>After the last round</summary><ul class="ticks">{{#each AFTER}}<li><label><input type="checkbox" data-tick="{{this.id}}"> <span>{{this.text}}</span></label></li>{{/each}}</ul></details>
+  <details class="round"><summary>CSAB special rounds <small>28 July to 14 August in 2026</small></summary><ul class="ticks">{{#each CSAB}}<li><label><input type="checkbox" data-tick="{{this.id}}"> <span>{{this.text}}</span></label></li>{{/each}}</ul></details>
+  <p class="note gap">Sources: <a href="{{SOURCES.rules}}" target="_blank" rel="noopener noreferrer">JoSAA 2026 business rules</a>, <a href="{{SOURCES.schedule}}" target="_blank" rel="noopener noreferrer">JoSAA 2026 schedule</a>, <a href="{{SOURCES.csab}}" target="_blank" rel="noopener noreferrer">CSAB 2026 brochure</a>, <a href="{{SOURCES.csabFees}}" target="_blank" rel="noopener noreferrer">CSAB fees (Careers360)</a>.</p>
+  <p class="row"><a class="btn" href="/checklist">Document checklist</a><a class="btn alt" href="/cutoffs">Cutoffs and your rank</a></p>
+ </div></div>
+  </main>
+{{> foot}}<script src="/js/ticks.js"></script>
+</body>
+</html>

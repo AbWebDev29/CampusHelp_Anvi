@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="{{#if hi}}hi{{else}}en{{/if}}">
+<head>
+{{> head}}  <title>{{student}} · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Language">{{#if hi}}<a href="/share/{{token}}?lang=en">English</a>{{else}}<a href="/share/{{token}}?lang=hi" lang="hi">हिन्दी</a>{{/if}}</nav></header>
+  <main>
+ <div class="band cmp"><div class="in">
+  <h1>{{#if hi}}{{student}} की कॉलेज प्रगति{{else}}{{student}}’s college progress{{/if}}</h1>
+  <p>{{#if hi}}यह पेज केवल देखने के लिए है। इसे {{student}} ने आपके साथ साझा किया है।{{else}}This page is read-only. {{student}} shared it with you.{{/if}}</p>
+  <h2 class="gap">{{#if hi}}आवेदन{{else}}Applications{{/if}}</h2>
+  {{#if applications}}<table class="stack"><thead><tr><th scope="col">{{#if hi}}कॉलेज{{else}}College{{/if}}</th><th scope="col">{{#if hi}}स्थिति{{else}}Status{{/if}}</th><th scope="col">{{#if hi}}अंतिम तिथि{{else}}Deadline{{/if}}</th><th scope="col">{{#if hi}}जमा शुल्क{{else}}Fee paid{{/if}}</th><th scope="col">{{#if hi}}रिफ़ंड की आख़िरी तारीख़{{else}}Refund cut-off{{/if}}</th></tr></thead><tbody>
+   {{#each applications}}<tr><td>{{this.college}}</td><td data-l="{{#if @root.hi}}स्थिति{{else}}Status{{/if}}">{{this.status}}</td><td data-l="{{#if @root.hi}}अंतिम तिथि{{else}}Deadline{{/if}}">{{this.deadline}}</td><td data-l="{{#if @root.hi}}जमा शुल्क{{else}}Fee paid{{/if}}" class="num">{{this.feePaid}}</td><td data-l="{{#if @root.hi}}रिफ़ंड{{else}}Refund cut-off{{/if}}">{{this.refundBy}}</td></tr>{{/each}}
+  </tbody></table>{{else}}<p>{{#if hi}}अभी कोई आवेदन दर्ज नहीं है।{{else}}No applications saved yet.{{/if}}</p>{{/if}}
+  <h2 class="gap">{{#if hi}}आने वाली तारीख़ें{{else}}Coming up{{/if}}</h2>
+  <ul class="steps">{{#each upcoming}}<li>{{this.title}}: {{this.when}}{{#if this.tentative}} ({{#if @root.hi}}अस्थायी{{else}}tentative{{/if}}){{/if}}</li>{{/each}}</ul>
+  <p class="count">{{#if hi}}दस्तावेज़ तैयार: {{ready}} / {{total}}{{else}}Documents ready: {{ready}} of {{total}}{{/if}}</p>
+  <p class="note">{{#if hi}}कुछ भी करने से पहले कॉलेज या परीक्षा की आधिकारिक वेबसाइट देखें। हिन्दी अनुवाद की अभी जाँच नहीं हुई है।{{else}}Check the college’s or exam’s official page before you act.{{/if}}</p>
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

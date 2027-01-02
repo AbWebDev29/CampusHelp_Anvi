@@ -55,9 +55,33 @@
     return null;
   }
 
+  const FIELD = 'input:not([type=hidden]), select, textarea';
+
+  // Many forms put the question in the previous table cell or element without linking it to the field.
+  function nearby(element) {
+    const cell = element.closest('td, th');
+    const holder = cell || element.parentElement;
+    if (!holder || (element.type !== 'radio' && holder.querySelectorAll(FIELD).length > 1)) return '';
+    const before = (!cell && element.previousElementSibling) || holder.previousElementSibling;
+    if (!before || before.matches(FIELD) || before.querySelector(FIELD)) return '';
+    const text = before.textContent.trim();
+    return text.length <= 80 ? text : '';
+  }
+
+  // A plain text box gets the date the way the form asks for it, or day first as is usual in India.
+  function dateText(iso, hints) {
+    const [year, month, day] = iso.split('-');
+    const [, first, mark, second] = /\b(dd|mm|yyyy)([^a-z0-9]?)(dd|mm)\2(?:yyyy|dd)\b/i.exec(hints.filter(Boolean).join(' | ')) || [null, 'dd', '/', 'mm'];
+    const parts = { dd: day, mm: month, yyyy: year };
+    const order = [first.toLowerCase(), second.toLowerCase()];
+    order.push(['dd', 'mm', 'yyyy'].find((part) => !order.includes(part)));
+    return order.map((part) => parts[part]).join(mark);
+  }
+
   const describe = (element) => [
     Array.from(element.labels || []).map((label) => label.textContent).join(' '),
     element.getAttribute('aria-label'),
+    nearby(element),
     element.getAttribute('placeholder'),
     element.getAttribute('autocomplete'),
     element.getAttribute('name'),
@@ -74,9 +98,10 @@
     } else if (element.type === 'radio') {
       const label = Array.from(element.labels || []).map((item) => item.textContent).join(' ');
       if (element.checked || !(same(label, value) || same(element.value, value))) return false;
-      element.checked = true;
+      element.click(); // frameworks such as React listen for the click
     } else {
       if (element.value || element.disabled || element.readOnly) return false;
+      if (element.maxLength > 0 && String(value).length > element.maxLength) return false;
       element.value = value;
       if (!element.value) return false; // the field refused the format
     }
@@ -92,12 +117,15 @@
       if (['password', 'file', 'hidden', 'submit', 'button', 'checkbox', 'search'].includes(element.type) || !element.getClientRects().length) return;
       // A radio button's own label says "Female", so the question is in its name or its group's legend.
       const legend = element.type === 'radio' && element.closest('fieldset') && element.closest('fieldset').querySelector('legend');
-      const key = keyFor(element.type === 'radio' ? [legend && legend.textContent, element.name] : describe(element));
-      if (key && details[key] && set(element, details[key])) filled += 1;
+      const hints = element.type === 'radio' ? [legend && legend.textContent, nearby(element), element.name] : describe(element);
+      const key = keyFor(hints);
+      if (!key || !details[key]) return;
+      const value = key === 'dateOfBirth' && element.type === 'text' ? dateText(details[key], hints) : details[key];
+      if (set(element, value)) filled += 1;
     });
     return filled;
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { keyFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { keyFor, dateText };
   else root.campusHelpFill = (profile) => fill(profile);
 })(typeof window === 'undefined' ? globalThis : window);

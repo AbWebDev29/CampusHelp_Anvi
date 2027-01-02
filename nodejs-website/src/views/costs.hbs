@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>What a seat costs · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> sitenav}}
+  <main>
+<div class="head"><div class="lead"><h1>What a seat costs</h1><p>The first payment when you join, which can differ by ₹1 lakh for the same seat. Copied by hand from each college’s fee document.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in">
+  <div class="filters">
+   <div><label for="costGroup">Category</label><select id="costGroup"><option value="general">General, EWS or OBC-NCL</option><option value="reserved">SC, ST or PwD</option></select></div>
+   <div><label for="costIncome">Family income a year</label><select id="costIncome"><option value="high">Above ₹5 lakh</option><option value="mid">₹1 to 5 lakh</option><option value="low">Up to ₹1 lakh</option></select></div>
+  </div>
+  <p class="note">Your row is highlighted. Your answers stay in this browser.</p>
+  {{#each cards}}
+  <section class="cost"><h2>{{this.name}}</h2><p class="note">{{this.year}} · <a href="{{this.source}}" target="_blank" rel="noopener noreferrer">Fee document</a>{{#if this.hostelSource}} · <a href="{{this.hostelSource}}" target="_blank" rel="noopener noreferrer">Hostel fees</a>{{/if}}</p>
+   <table class="stack"><thead><tr><th scope="col">Category</th><th scope="col">Family income</th><th scope="col">First payment</th>{{#if this.hostel}}<th scope="col">With hostel and mess</th>{{/if}}</tr></thead><tbody>
+   {{#each this.rows}}<tr data-group="{{this.group}}" data-income="{{this.income}}"><td>{{this.who}}</td><td data-l="Income">{{this.incomeText}}</td><td data-l="First payment" class="num">{{this.fee}}</td>{{#if this.total}}<td data-l="With hostel" class="num">{{this.total}}</td>{{/if}}</tr>{{/each}}
+   </tbody></table>
+   <p><strong>Includes:</strong> {{this.includes}}</p><p class="note">{{this.missing}}</p></section>
+  {{/each}}
+  <p class="note gap">Checked on {{checkedOn}}. Fees change every year and the 2027 ones are not out. What you already paid to JoSAA or CSAB is usually deducted. Laptop, travel and books come on top.</p>
+  <p class="row"><a class="btn" href="/scholarships">Scholarships and loans</a></p>
+ </div></div>
+  </main>
+{{> foot}}<script src="/js/costs.js"></script>
+</body>
+</html>

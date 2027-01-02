@@ -61,3 +61,18 @@ test('each student gets 20 questions an hour', () => {
   assert.equal(allow('a', now), false);
   assert.equal(allow('b', now), true);
 });
+
+test('Anvi sends the chat to Gemini and reads the reply', async (t) => {
+  process.env.GEMINI_API_KEY = 'test-key';
+  let sent;
+  t.mock.method(global, 'fetch', async (url, options) => {
+    sent = { url, ...options, body: JSON.parse(options.body) };
+    return Response.json({ candidates: [{ content: { parts: [{ text: 'hidden', thought: true }, { text: 'Hello.' }] } }] });
+  });
+  const history = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yes?' }, { role: 'user', content: 'fees' }];
+  const reply = await require('../src/services/anvi').ask({ history, colleges: [], admissions: [] });
+  assert.deepEqual(reply, { answer: 'Hello.', sources: [] });
+  assert.match(sent.url, /models\/gemini-3\.5-flash-lite:generateContent$/);
+  assert.equal(sent.headers['x-goog-api-key'], 'test-key');
+  assert.deepEqual(sent.body.contents.map((item) => item.role), ['user', 'model', 'user']);
+});

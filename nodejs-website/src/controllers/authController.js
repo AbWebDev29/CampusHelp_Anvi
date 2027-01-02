@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const User = require('../models/user');
 const limiter = require('../security/limiter');
 const { signIn } = require('../security/session');
+const { ageOn, cleanBirth } = require('../services/consent');
 const { configured, sendMail } = require('../services/mailer');
 
 const MINUTE = 60 * 1000;
@@ -22,16 +23,18 @@ async function signup(req, res) {
   const name = text(body.name).trim();
   const email = text(body.email).trim();
   const password = text(body.password);
-  const again = (message, status = 400) => res.status(status).render('signup', { message });
+  const dateOfBirth = cleanBirth(body.dateOfBirth);
+  const again = (message, status = 400) => res.status(status).render('signup', { message, form: { name, email, dateOfBirth } });
   if (!name || !email) return again('Enter your name and email.');
+  if (!dateOfBirth) return again('Enter your date of birth.');
   if (weak(password)) return again(WEAK);
   if (signups.blocked(req.ip)) return again('Too many new accounts from here. Try again later.', 429);
   try {
     if (await User.findOne({ email })) return again('Email already registered');
     signups.hit(req.ip);
-    const user = await User.create({ name, email, password: await bcrypt.hash(password, 10) });
+    const user = await User.create({ name, email, dateOfBirth, password: await bcrypt.hash(password, 10) });
     await signIn(req, user);
-    return res.redirect('/data');
+    return res.redirect(ageOn(dateOfBirth) < 18 ? '/account#parent' : '/data');
   } catch (err) {
     console.error('Signup failed:', err.message);
     return again('Signup failed', 500);

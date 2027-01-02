@@ -1,0 +1,15 @@
+{{#if user}}
+{{> nav}}
+{{else}}
+  <header class="top dark">
+    <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
+    <nav aria-label="Pages">
+      <a href="/login">{{#if hi}}स्वागत{{else}}Welcome{{/if}}</a>
+      <a href="/compare-colleges">{{#if hi}}कॉलेज तुलना{{else}}Compare colleges{{/if}}</a>
+      <a href="/guides">{{#if hi}}मार्गदर्शिका{{else}}Guides{{/if}}</a>
+      <a href="/signup">{{#if hi}}खाता बनाएँ{{else}}Create account{{/if}}</a>
+      <a href="/login#login">{{#if hi}}लॉग इन{{else}}Log in{{/if}}</a>
+      {{#if hi}}<a href="/language/en">English</a>{{else}}<a href="/language/hi" lang="hi">हिन्दी</a>{{/if}}
+    </nav>
+  </header>
+{{/if}}

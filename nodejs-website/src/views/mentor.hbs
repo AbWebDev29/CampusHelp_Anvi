@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Senior mentor pilot · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> sitenav}}
+  <main>
+<div class="head"><div class="lead"><h1>Senior mentor pilot</h1><p>We are trying to find a few senior students to talk to new students. There are no mentors yet, and signing up does not promise one.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in narrow">
+  {{#if topic}}<div class="alert saved" role="status">You are on the list: {{topic}}.</div>{{/if}}
+  <form action="/mentor" method="post"><div><label for="topic">What would you like help with?</label><select id="topic" name="topic" required>{{#each topics}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div><div><button type="submit" class="btn">{{#if topic}}Change topic{{else}}I am interested{{/if}}</button></div></form>
+  {{#if topic}}<form action="/mentor/off" method="post"><div><button type="submit" class="copy">Take me off the list</button></div></form>{{/if}}
+  <p class="note">Nothing is sent to anyone automatically. Never share passwords, OTPs or Aadhaar numbers with a mentor, and no mentor should ask you for money.</p>
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

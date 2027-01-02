@@ -1,11 +1,14 @@
 const bcrypt = require('bcrypt');
 const Application = require('../models/application');
-const Data = require('../models/data');
 const Document = require('../models/document');
 const User = require('../models/user');
 const { GROUPS, DOCUMENTS } = require('../profile/fields');
 const { getProfile, hasConsented, saveProfile, clean, toGroups } = require('../services/profile');
 const { getColleges, getAdmissions } = require('../services/collegeStore');
+const { consentState } = require('../services/consent');
+const { deleteStudent } = require('../services/account');
+const { hasApplied } = require('../services/tracker');
+const { renderAccount } = require('./consentController');
 const { currentUser } = require('../security/session');
 const { hasKey, encryptBuffer, decryptBuffer, maskAadhaar } = require('../security/crypto');
 
@@ -58,9 +61,9 @@ function formModel(values) {
 async function editProfile(req, res, next) {
   try {
     const userId = req.session.user.id;
-    const [values, consented, documents] = await Promise.all([getProfile(userId), hasConsented(userId), documentList(userId)]);
+    const [values, consented, documents, parent] = await Promise.all([getProfile(userId), hasConsented(userId), documentList(userId), consentState(userId)]);
     res.set('cache-control', 'no-store').render('data', {
-      groups: formModel(values || {}), consented, documents, canEncrypt: hasKey()
+      groups: formModel(values || {}), consented, documents, canEncrypt: hasKey(), askParent: parent.blocked || (parent.minor && !parent.given)
     });
   } catch (err) { next(err); }
 }
@@ -75,6 +78,8 @@ async function saveSection(req, res, next) {
     const { values, error } = clean(req.body, group.fields, { keepAadhaar: Boolean(saved.adharNumber) });
     if (error) return res.status(400).json({ error });
     if (req.body.consent !== 'yes' && !(await hasConsented(userId))) return res.status(400).json({ error: 'Tick the consent box to save your details.' });
+    const { blocked } = await consentState(userId, values.dateOfBirth);
+    if (blocked) return res.status(403).json({ error: blocked });
     const { skippedAadhaar } = await saveProfile(userId, values);
     return res.json({
       message: skippedAadhaar ? 'Saved, except the Aadhaar number: secure storage is not switched on.' : `${group.title} saved.`,
@@ -92,7 +97,7 @@ async function workspace(req, res, next) {
     const [profile, admissions, documents, colleges, applications] = await Promise.all([
       getProfile(userId), getAdmissions(), documentList(userId), getColleges(), Application.find({ user: userId }).lean()
     ]);
-    const applied = new Map(applications.map((item) => [item.collegeKey, item.applicationId]));
+    const applied = new Map(applications.filter(hasApplied).map((item) => [item.collegeKey, item.applicationId]));
     const privateColleges = colleges.filter((college) => college.isPrivate);
     res.set('cache-control', 'no-store').render('extension', {
       user: req.session.user,
@@ -159,6 +164,8 @@ async function upload(req, res, next) {
   const type = Buffer.isBuffer(req.body) && fileType(req.body);
   if (!type) return res.status(400).json({ error: 'Upload a JPG, PNG or PDF of up to 1 MB.' });
   try {
+    const { blocked } = await consentState(req.session.user.id);
+    if (blocked) return res.status(403).json({ error: blocked });
     await Document.findOneAndUpdate(
       { user: req.session.user.id, kind },
       { type, size: req.body.length, data: encryptBuffer(req.body) },
@@ -186,20 +193,17 @@ async function removeDocument(req, res, next) {
   } catch (err) { next(err); }
 }
 
-const account = (req, res) => res.render('account', { user: req.session.user });
-
 async function deleteAccount(req, res, next) {
   try {
     const userId = req.session.user.id;
     const user = await User.findById(userId);
     const password = req.body && typeof req.body.password === 'string' ? req.body.password : '';
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(400).render('account', { user: req.session.user, message: 'That password is not right.' });
+      return renderAccount(req, res, { status: 400, message: 'That password is not right.' });
     }
-    await Promise.all([Data, Application, Document].map((model) => model.deleteMany({ user: userId })));
-    await User.deleteOne({ _id: userId });
+    await deleteStudent(userId);
     return req.session.destroy(() => res.render('login', { message: 'Your account and everything in it has been deleted.' }));
   } catch (err) { return next(err); }
 }
 
-module.exports = { editProfile, saveSection, workspace, apply, profileJson, upload, download, removeDocument, account, deleteAccount };
+module.exports = { editProfile, saveSection, workspace, apply, profileJson, upload, download, removeDocument, deleteAccount };

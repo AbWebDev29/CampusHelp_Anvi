@@ -36,6 +36,11 @@ const dataSchema = new mongoose.Schema({
   jeeMainRank: Number,
   otherExams: String,
   consentAt: Date,
+  consentVersion: String, // the privacy notice agreed to (services/notice.js)
+  state12: String,
+  jeeMainCategoryRank: Number,
+  jeeAdvancedRank: Number,
+  jeeAdvancedCategoryRank: Number,
   address: {
     type: String,
     trim: true

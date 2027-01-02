@@ -7,7 +7,10 @@
     "dev": "nodemon src/app.js",
     "test": "node --test",
     "encrypt:aadhaar": "node src/scripts/encrypt-aadhaar.js",
-    "update:colleges": "node src/scripts/update-colleges.js"
+    "update:colleges": "node src/scripts/update-colleges.js",
+    "import:cutoffs": "node src/scripts/import-cutoffs.js",
+    "send:reminders": "node src/scripts/send-reminders.js",
+    "retention": "node src/scripts/retention.js"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +25,8 @@
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "hbs": "^4.2.0",
-    "mongoose": "^8.15.0"
+    "mongoose": "^8.15.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.10"

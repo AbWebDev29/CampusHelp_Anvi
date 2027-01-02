@@ -13,6 +13,7 @@ async function currentUser(req) {
 // A fresh session id on every sign-in, keeping the page to return to.
 function signIn(req, user) {
   const { returnTo } = req.session;
+  User.updateOne({ _id: user._id }, { lastLoginAt: new Date() }).catch((err) => console.error('Saving the login time failed:', err.message));
   return new Promise((resolve, reject) => req.session.regenerate((err) => {
     if (err) return reject(err);
     req.session.user = { id: String(user._id), email: user.email, name: user.name, v: user.sessionVersion || 0 };

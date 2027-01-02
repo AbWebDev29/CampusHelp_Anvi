@@ -10,6 +10,7 @@ const routes = require('./routes');
 require('dotenv').config();
 const connectDB = require('./models/db.js');
 const { startScheduler } = require('./services/updater');
+const { startReminders } = require('./services/reminders');
 
 // Connect to MongoDB
 connectDB();
@@ -25,6 +26,9 @@ app.set('trust proxy', 1);
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Before the session: a slow image answering after a login would otherwise send back the old session cookie
+for (const folder of ['img', 'css']) app.use(`/${folder}`, express.static(path.join(__dirname, 'public', folder)));
 
 // Session configuration
 // Sessions are kept in MongoDB so a restart does not sign students out. That needs a fixed SECRET_KEY.
@@ -59,6 +63,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   startScheduler();
+  startReminders();
 });
 // Error handling middleware
 app.use((err, req, res, next) => {

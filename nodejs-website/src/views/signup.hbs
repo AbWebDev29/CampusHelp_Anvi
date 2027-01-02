@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="/css/campushelp.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
 </head>
 <body>
 <div class="page">
@@ -20,6 +22,7 @@
       <a href="/extension#login">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
       <a href="/applications#login">Applications</a>
+      <a href="/guides">Guides</a>
     </nav>
   </header>
   <main>
@@ -27,7 +30,8 @@
  <div class="pool"><i class="dot" style="width:34px;height:34px;left:14%;bottom:6%"></i><i class="dot" style="width:18px;height:18px;left:72%;bottom:10%;animation-delay:-3s;background:var(--deep)"></i><i class="dot" style="width:26px;height:26px;left:88%;bottom:4%;animation-delay:-5s;background:var(--blush)"></i><img class="ring" src="/img/runner.webp" alt="A student leaping through a striped lifebuoy"></div>
  <div class="side"><h1>Create your account</h1><p>Step 1 of 3. Next you fill in your student profile.</p>
   {{#if message}}<div class="alert" role="alert">{{message}}</div>{{/if}}
-  <form action="/signup" method="post"><div><label for="su-name">Full name</label><input id="su-name" name="name" autocomplete="name" required></div><div><label for="su-email">Email</label><input type="email" id="su-email" name="email" autocomplete="email" required></div><div><label for="su-password">Password</label><input type="password" id="su-password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></div><div><button type="submit" class="btn">Sign up</button></div></form>
+  <form action="/signup" method="post"><div><label for="su-name">Full name</label><input id="su-name" name="name" value="{{form.name}}" autocomplete="name" required></div><div><label for="su-email">Email</label><input type="email" id="su-email" name="email" value="{{form.email}}" autocomplete="email" required></div><div><label for="su-birth">Date of birth</label><input type="date" id="su-birth" name="dateOfBirth" value="{{form.dateOfBirth}}" autocomplete="bday" required><small>Under 18? We will give you a link for a parent to agree.</small></div><div><label for="su-password">Password</label><input type="password" id="su-password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required></div><div><button type="submit" class="btn">Sign up</button></div></form>
+  <p class="promise"><strong>We never sell your number.</strong> No college, coaching centre or lender gets your details from us. <a href="/privacy">Privacy note</a></p>
   <p>Already have an account? <a href="/login#login"><strong>Log in</strong></a></p></div>
 </div>
   </main>

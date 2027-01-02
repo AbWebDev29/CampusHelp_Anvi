@@ -1,12 +1,12 @@
 // "Anvi", the college and application assistant.
-const { MODEL, getClient, fallback } = require('./claude');
+const { generate } = require('./gemini');
 
 const MAX_TURNS = 12;
 const MAX_CHARS = 2000;
 
 const SYSTEM = `You are Anvi, the assistant on CampusHelp, a website where Indian students save their details once, compare engineering colleges, copy their details into application forms and track which colleges they applied to.
 
-Answer questions about colleges, entrance exams, admissions and applications, in plain, short answers. Use the college data below first. Use web search when the question needs something newer or not listed, and prefer official college and exam websites. Never invent a date, cutoff, fee or figure: say you do not know and point to the official site. Dates marked with no "checkedOn" were typed in by hand and may be out of date. Politely decline unrelated topics.
+Answer questions about colleges, entrance exams, admissions and applications, in plain, short answers. Use the college data below. You cannot browse the web. Never invent a date, cutoff, fee or figure: say you do not know and point to the official site. Dates marked with no "checkedOn" were typed in by hand and may be out of date. Politely decline unrelated topics.
 
 How the site works: "Student profile" saves details; "Workspace" has a Copy button beside each detail and each section; "Apply" on a college shows the details beside that college's site; a CampusHelp extension for Chrome or Edge, downloaded from the Workspace, can fill forms; official links open in split view beside the page; "Compare colleges" compares up to four; "Applications" records each college's application ID.
 
@@ -38,37 +38,9 @@ function collegeContext(colleges, admissions) {
 }
 
 async function ask({ history, colleges, admissions, appliedTo = [], now = new Date() }) {
-  const client = getClient();
-  const messages = history.map((turn) => ({ ...turn }));
-  const sources = new Map();
   const note = `Today is ${now.toISOString().slice(0, 10)}. Colleges this student has marked as applied: ${appliedTo.join(', ') || 'none'}.`;
-  for (let turn = 0; turn < 3; turn += 1) {
-    const response = await client.beta.messages.create({
-      ...fallback,
-      model: MODEL,
-      max_tokens: 4000,
-      output_config: { effort: 'low' },
-      system: [
-        { type: 'text', text: `${SYSTEM}\n\n${collegeContext(colleges, admissions)}`, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: note }
-      ],
-      tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3 }],
-      messages
-    });
-    for (const block of response.content) {
-      for (const citation of (block.type === 'text' && block.citations) || []) {
-        if (/^https?:\/\//.test(citation.url || '')) sources.set(citation.url, citation.title || citation.url);
-      }
-    }
-    if (response.stop_reason === 'pause_turn') {
-      messages.push({ role: 'assistant', content: response.content });
-      continue;
-    }
-    const answer = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('').trim();
-    if (response.stop_reason === 'refusal' || !answer) break;
-    return { answer, sources: [...sources].slice(0, 5).map(([url, title]) => ({ url, title })) };
-  }
-  return { answer: 'I could not answer that one. Please try asking it another way.', sources: [] };
+  const answer = await generate(`${SYSTEM}\n\n${collegeContext(colleges, admissions)}\n\n${note}`, history);
+  return { answer: answer || 'I could not answer that one. Please try asking it another way.', sources: [] };
 }
 
 module.exports = { ask, cleanHistory, redact };

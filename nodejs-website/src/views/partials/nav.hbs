@@ -1,12 +1,15 @@
   <header class="top dark">
     <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
     <nav aria-label="Pages">
-      <a href="/login">Welcome</a>
-      <a href="/data">Student profile</a>
-      <a href="/extension">Workspace</a>
-      <a href="/compare-colleges">Compare colleges</a>
-      <a href="/applications">Applications</a>
-      <a href="/account">Account</a>
-      <a href="/logout">Log out</a>
+      <a href="/login">{{#if hi}}स्वागत{{else}}Welcome{{/if}}</a>
+      <a href="/data">{{#if hi}}प्रोफ़ाइल{{else}}Student profile{{/if}}</a>
+      <a href="/extension">{{#if hi}}कार्यस्थान{{else}}Workspace{{/if}}</a>
+      <a href="/compare-colleges">{{#if hi}}कॉलेज तुलना{{else}}Compare colleges{{/if}}</a>
+      <a href="/applications">{{#if hi}}आवेदन{{else}}Applications{{/if}}</a>
+      <a href="/deadlines">{{#if hi}}अंतिम तिथियाँ{{else}}Deadlines{{/if}}</a>
+      <a href="/guides">{{#if hi}}मार्गदर्शिका{{else}}Guides{{/if}}</a>
+      <a href="/account">{{#if hi}}खाता{{else}}Account{{/if}}</a>
+      {{#if hi}}<a href="/language/en">English</a>{{else}}<a href="/language/hi" lang="hi">हिन्दी</a>{{/if}}
+      <a href="/logout">{{#if hi}}लॉग आउट{{else}}Log out{{/if}}</a>
     </nav>
   </header>

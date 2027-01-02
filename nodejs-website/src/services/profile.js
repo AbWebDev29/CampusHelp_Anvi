@@ -1,5 +1,6 @@
 const Data = require('../models/data');
 const { GROUPS, FIELDS } = require('../profile/fields');
+const { NOTICE_VERSION } = require('./notice');
 const { hasKey, encrypt, decrypt, maskAadhaar } = require('../security/crypto');
 
 // Older versions saved a new entry on every edit, so the newest one is the profile.
@@ -59,13 +60,15 @@ function clean(body = {}, fields = FIELDS, { keepAadhaar = false } = {}) {
 // Stores the given fields only. Without DATA_KEY a new Aadhaar number is not stored.
 async function saveProfile(userId, values) {
   const current = await latest(userId);
-  const set = { ...values, consentAt: (current && current.consentAt) || new Date() };
+  const set = { ...values };
+  if (!current || !current.consentAt) Object.assign(set, { consentAt: new Date(), consentVersion: NOTICE_VERSION });
   if ('subject1' in values) {
     const keys = Object.keys(values).filter((name) => /^subject\d$/.test(name));
     set.subjects = keys.map((name) => values[name]).filter(Boolean);
     keys.forEach((name) => delete set[name]);
   }
-  for (const name of ['year10', 'year12', 'jeeMainPercentile', 'jeeMainRank']) if (name in set) set[name] = Number(set[name]);
+  // An optional number left empty is stored as null, because Number('') is 0
+  for (const name of ['year10', 'year12', 'jeeMainPercentile', 'jeeMainRank', 'jeeMainCategoryRank', 'jeeAdvancedRank', 'jeeAdvancedCategoryRank']) if (name in set) set[name] = set[name] === '' ? null : Number(set[name]);
   const skippedAadhaar = Boolean(values.adharNumber) && !hasKey();
   if (values.adharNumber && hasKey()) set.adharNumber = encrypt(values.adharNumber);
   else delete set.adharNumber;

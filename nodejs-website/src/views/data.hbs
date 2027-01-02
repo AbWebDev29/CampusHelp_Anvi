@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="/css/campushelp.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
 </head>
 <body>
 <div class="page">
@@ -15,11 +17,12 @@
     <a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a>
     <nav aria-label="Pages">
       <a href="/login">Welcome</a>
-      <a href="/signup">Create account</a>
       <a href="/data" aria-current="page">Student profile</a>
       <a href="/extension">Workspace</a>
       <a href="/compare-colleges">Compare colleges</a>
       <a href="/applications">Applications</a>
+      <a href="/deadlines">Deadlines</a>
+      <a href="/guides">Guides</a>
       <a href="/account">Account</a>
       <a href="/logout">Log out</a>
     </nav>
@@ -30,6 +33,7 @@
   <div class="shelf" id="shelf" aria-hidden="true"><img src="/img/s1.webp" alt="" style="--h:77%"><img src="/img/s2.webp" alt="" style="--h:70%"><img src="/img/s3.webp" alt="" style="--h:100%"><img src="/img/s4.webp" alt="" style="--h:87%"><img src="/img/s5.webp" alt="" style="--h:71%"></div></div></div>
  <div class="fields"><div id="profileForm">
       <p class="note">Everything is compulsory unless marked optional. Save each section as you finish it.</p>
+      {{#if askParent}}<div class="alert" role="alert" style="margin-bottom:24px">A parent or guardian has to agree if you are under 18. <a href="/account#parent">Sort it out on your Account page</a>.</div>{{/if}}
       {{#unless consented}}
       <label class="consent"><input type="checkbox" id="consent" value="yes"> <span>I agree that CampusHelp stores these details and documents so that I can use them in my applications, as described in the <a href="/privacy" target="_blank">privacy note</a>. If I am under 18, my parent or guardian agrees too.</span></label>
       {{/unless}}

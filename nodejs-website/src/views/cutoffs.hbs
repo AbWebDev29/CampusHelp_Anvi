@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{> head}}  <title>Cutoffs · CampusHelp</title>
+</head>
+<body>
+<div class="page">
+{{> sitenav}}
+  <main>
+<div class="head"><div class="lead"><h1>Cutoffs and your rank</h1><p>Closing ranks from past JoSAA counselling. Most private colleges are not in it. They publish their own.</p></div><div class="pic"><img class="spark" src="/img/spark.webp" alt=""><img class="lotus" src="/img/lotus.webp" alt=""><img class="palm" src="/img/palm.webp" alt=""></div></div>
+ <div class="band cmp"><div class="in">
+ {{#unless ready}}
+  <div class="empty"><p>Cutoffs are not available here yet. JoSAA has every past round on its own site.</p><a class="btn" href="https://josaa.nic.in/or-cr/" target="_blank" rel="noopener noreferrer">Open JoSAA’s opening and closing ranks</a></div>
+ {{else}}
+  <form action="/cutoffs" method="get" class="filters"><input type="hidden" name="go" value="1">
+   <div><label for="system">Colleges</label><select id="system" name="system"><option value="nit"{{#unless iit}} selected{{/unless}}>NITs, IIITs and others</option><option value="iit"{{#if iit}} selected{{/if}}>IITs</option></select></div>
+   <div><label for="category">Category</label><select id="category" name="category">{{#each categories}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div>
+   <div><label for="state">State where you first sat Class 12</label><select id="state" name="state"><option value="">Show every pool</option>{{#each states}}<option{{#if this.selected}} selected{{/if}}>{{this.value}}</option>{{/each}}</select></div>
+   <div><label for="round">Round of {{years.[0]}}</label><select id="round" name="round">{{#each rounds}}<option value="{{this.value}}"{{#if this.selected}} selected{{/if}}>Round {{this.value}}</option>{{/each}}</select></div>
+   <div><label for="text">College or branch</label><input id="text" name="text" value="{{query.text}}" maxlength="100" placeholder="warangal computer"></div>
+   <div><label for="rank">Your rank <small>(optional)</small></label><input id="rank" name="rank" inputmode="numeric" value="{{query.rank}}" maxlength="9" aria-describedby="rankHint"><small id="rankHint">{{rankName}}</small></div>
+   <label class="consent"><input type="checkbox" name="female" value="1"{{#if query.female}} checked{{/if}}> <span>Include female-only seats</span></label>
+   <label class="consent"><input type="checkbox" name="pwd" value="1"{{#if query.pwd}} checked{{/if}}> <span>PwD seats</span></label>
+   <div><button type="submit" class="btn">Show cutoffs</button></div>
+  </form>
+  {{#if counts}}
+  <h2 class="gap">At this rank</h2>
+  <p><strong>{{counts.likely}}</strong> likely, <strong>{{counts.borderline}}</strong> borderline, <strong>{{counts.unlikely}}</strong> unlikely (not listed).</p>
+  <p class="note">Likely: 10% or more inside the last closing rank of every year shown. Unlikely: more than 10% outside all of them. Borderline: everything between, or only one year of data.{{#if backtest}} We checked this on {{backtest.year}}, using only the three years before it. For test ranks up to 50% either side of each seat’s average, {{backtest.open.likely}}% of “likely” seats were really open, {{backtest.open.borderline}}% of “borderline” and {{backtest.open.unlikely}}% of “unlikely”.{{/if}} Cutoffs move every year, so this is not a promise.</p>
+  {{/if}}
+  {{#if rows}}
+  <p class="note gap">Showing {{shown}} of {{total}} seats. Narrow it down by college or branch.</p>
+  <table class="stack"><thead><tr><th scope="col">College and branch</th>{{#if counts}}<th scope="col">At your rank</th>{{/if}}<th scope="col">Seat pool</th><th scope="col">{{years.[0]}}{{#unless isLast}}, chosen round{{/unless}}</th><th scope="col">{{years.[1]}}, last round</th><th scope="col">{{years.[2]}}, last round</th></tr></thead><tbody>
+   {{#each rows}}<tr><td>{{this.institute}}<br><span class="plain">{{this.program}}</span></td>{{#if ../counts}}<td data-l="At your rank"><div><span class="stamp {{this.band}}">{{this.band}}</span></div></td>{{/if}}<td data-l="Seat pool">{{this.quota}}, {{this.pool}}</td><td data-l="{{../years.[0]}}" class="num">{{this.close}}</td><td data-l="{{../years.[1]}}" class="num">{{this.earlier.[0]}}</td><td data-l="{{../years.[2]}}" class="num">{{this.earlier.[1]}}</td></tr>{{/each}}
+  </tbody></table>
+  {{else}}<p class="empty">No seat matches. Try fewer words or another category.</p>{{/if}}
+  <p class="note gap">Open seats use the common rank; category seats use the rank within that category. IITs use JEE Advanced ranks, all others JEE Main. Preparatory-course ranks and architecture are left out. Based on JoSAA’s published opening and closing ranks, from a public copy; this site is not connected with JoSAA. Confirm on <a href="https://josaa.nic.in/or-cr/" target="_blank" rel="noopener noreferrer">JoSAA’s own page</a>.</p>
+ {{/unless}}
+ </div></div>
+  </main>
+{{> foot}}</body>
+</html>

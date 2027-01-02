@@ -5,15 +5,24 @@
 </head>
 <body>
 <div class="page">
-  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Pages"><a href="/login">Welcome</a><a href="/extension">Workspace</a><a href="/compare-colleges">Compare colleges</a></nav></header>
+{{> sitenav}}
   <main>
  <div class="band"><div class="in narrow">
   <h1>Privacy note</h1>
-  <p><strong>What we store:</strong> your name, email, password (as a one-way hash), the profile details and documents you add, and the applications you record.</p>
-  <p><strong>Why:</strong> only so that you can copy or fill them into college application forms. We do not sell them or use them for advertising.</p>
-  <p><strong>Protection:</strong> Aadhaar numbers and uploaded documents are encrypted before they are stored.</p>
-  <p><strong>Services used:</strong> the site runs on Render with a MongoDB database. Questions you ask the Anvi chatbot go to Anthropic, with the names of colleges you marked as applied; your profile does not.{{#if canReset}} Password reset emails are sent through Brevo.{{/if}}</p>
-  <p><strong>Your choice:</strong> You can change your details at any time, or delete everything from the <a href="/account">Account</a> page.</p>
+  <p class="promise"><strong>We never sell your number.</strong> No college, coaching centre, lender or advertiser gets your name, phone number, email or marks from us, and nobody pays us to be listed.</p>
+  {{> notice}}
+  <p>If you use the contact form, we also keep your name, email and message so that we can reply.</p>
+  <h2>Who else handles it</h2>
+  <p>The site runs on Render with a MongoDB database. Questions you ask the Anvi chatbot go to Google’s Gemini API, with the names of colleges you marked as applied; your profile does not. This uses Google’s free tier, so Google may use what you type to improve its products.{{#if canReset}} Password reset emails are sent through Brevo.{{/if}}</p>
+  <p>Reminders go through the push service of your browser’s maker, such as Google, Apple or Mozilla. A calendar link shows your deadlines to anyone who has it, so share it only with people you trust.</p>
+  <p>Scholarship and cost answers stay in your browser. We do not ask for your APAAR ID.</p>
+  <h2>If you are under 18</h2>
+  <p>A parent or guardian should agree before you save your details. You get a link for them on the <a href="/account">Account</a> page. We do not track children or show them advertising.</p>
+  <h2>Your choices</h2>
+  <p>You can change your details, switch off reminders, or delete everything from the <a href="/account">Account</a> page. A parent can withdraw consent from the same link they used. For a question or complaint, use the <a href="/login#contactForm">contact form</a>.</p>
+  <h2>If something goes wrong</h2>
+  <p>If your data is ever exposed, we will tell you what happened, what it may mean for you and what to do.</p>
+  <p class="note">Last changed on 2 January 2027.</p>
  </div></div>
   </main>
 {{> foot}}</body>

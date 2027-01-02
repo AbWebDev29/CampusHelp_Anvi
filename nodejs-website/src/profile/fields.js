@@ -46,6 +46,10 @@ const GROUPS = [
     f('seniorSecondaryPercentage', 'Class 12 %', percent),
     f('jeeMainPercentile', 'JEE Main percentile', { ...percent, step: '0.0000001' }),
     f('jeeMainRank', 'JEE Main rank', { type: 'number', min: 1 }),
+    f('state12', 'State where you first sat Class 12', { options: STATES, optional: true, hint: 'Decides your home state for NIT seats.' }),
+    f('jeeMainCategoryRank', 'JEE Main category rank', { type: 'number', min: 1, optional: true }),
+    f('jeeAdvancedRank', 'JEE Advanced rank', { type: 'number', min: 1, optional: true }),
+    f('jeeAdvancedCategoryRank', 'JEE Advanced category rank', { type: 'number', min: 1, optional: true }),
     f('otherExams', 'Other entrance exam scores', { hint: 'Write None if you have no other scores.' })
   ] }
 ];
@@ -59,4 +63,4 @@ const DOCUMENTS = [
   { kind: 'marksheet12', label: 'Class 12 marksheet' }
 ];
 
-module.exports = { GROUPS, FIELDS, DOCUMENTS };
+module.exports = { GROUPS, FIELDS, DOCUMENTS, STATES };

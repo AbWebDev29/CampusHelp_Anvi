@@ -5,13 +5,34 @@
 </head>
 <body>
 <div class="page">
-  <header class="top dark"><a class="word" href="/login"><span><img src="/img/i2.webp" alt=""></span>CampusHelp</a><nav aria-label="Pages"><a href="/login">Welcome</a><a href="/extension">Workspace</a><a href="/compare-colleges">Compare colleges</a></nav></header>
+{{> sitenav}}
   <main>
  <div class="band"><div class="in narrow">
   <h1>Your account</h1>
-  <p>{{user.name}} · {{user.email}}</p>
+  <p>{{user.name}} · {{user.email}}{{#if birth}} · born {{birth}}{{/if}}</p>
+
+  <h2 id="parent">Parent or guardian</h2>
+  {{#if unknownAge}}
+  <p>Students under 18 need a parent or guardian to agree. Tell us your date of birth first. You can set it once.</p>
+  {{#if birthMessage}}<div class="alert" role="alert">{{birthMessage}}</div>{{/if}}
+  <form action="/account/birth" method="post"><div><label for="birth">Date of birth</label><input type="date" id="birth" name="dateOfBirth" autocomplete="bday" required></div><div><button type="submit" class="btn">Save</button></div></form>
+  {{else}}{{#if minor}}
+   {{#if given}}<p><span class="stamp">✓ Agreed</span> {{parentName}} ({{relationship}}) agreed on {{givenOn}}. They can withdraw from the same link.</p>
+   {{else}}
+   {{#if withdrawn}}<div class="alert">Your parent or guardian withdrew consent. Nothing new can be saved. You can delete your account below, or ask them to agree again.</div>{{/if}}
+   <p>You are under 18, so a parent or guardian should agree to CampusHelp keeping your details. {{#if inForce}}Until they do, nothing new can be saved.{{else}}From {{startsOn}} nothing new can be saved without it.{{/if}}</p>
+   {{#if link}}
+   <div><label for="parentLink">Send this link to your parent or guardian</label><input id="parentLink" value="{{link}}" readonly onfocus="this.select()"></div>
+   <p class="note">It works for {{linkDays}} days and is shown only once. They should open it on their own phone.</p>
+   {{else}}
+   {{#if waiting}}<p class="note">A link was made and not answered yet. A new one switches it off.</p>{{/if}}
+   <form action="/account/parent" method="post"><div><button type="submit" class="btn">Get a link for my parent</button></div></form>
+   {{/if}}
+   {{/if}}
+  {{else}}<p>You are 18 or older, so nobody else has to agree.</p>{{/if}}{{/if}}
+
   <h2>Delete account</h2>
-  <p>This removes your account, profile, documents and application list. It cannot be undone.</p>
+  <p>This removes your account, profile, documents, applications, deadlines and any parent’s consent. It cannot be undone.</p>
   {{#if message}}<div class="alert" role="alert">{{message}}</div>{{/if}}
   <form action="/account/delete" method="post" onsubmit="return confirm(&quot;Delete your account and everything in it?&quot;)"><div><label for="password">Your password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div><div><button type="submit" class="btn">Delete my account</button></div></form>
   <p><a href="/logout">Log out</a></p>

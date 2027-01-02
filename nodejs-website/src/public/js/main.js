@@ -19,11 +19,26 @@
   const alert = document.querySelector('#login .alert');
   if (alert) document.getElementById('login').scrollIntoView();
 
-  // There is no contact route yet; without this the form would post to /login.
   const contact = document.getElementById('contactForm');
-  if (contact) contact.addEventListener('submit', (event) => {
+  if (contact) contact.addEventListener('submit', async (event) => {
     event.preventDefault();
-    document.getElementById('contactMsg').textContent = 'Messages cannot be sent yet. Please try again later.';
+    const note = document.getElementById('contactMsg');
+    const button = contact.querySelector('button');
+    button.disabled = true;
+    note.textContent = 'Sending…';
+    try {
+      const response = await fetch('/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(contact)))
+      });
+      const reply = await response.json();
+      if (response.ok) contact.reset();
+      note.textContent = response.ok ? 'Message sent. Thank you!' : reply.error;
+    } catch (err) {
+      note.textContent = 'Your message was not sent. Please try again later.';
+    }
+    button.disabled = false;
   });
 
   // Profile page: one book rises for every fifth of the form.
